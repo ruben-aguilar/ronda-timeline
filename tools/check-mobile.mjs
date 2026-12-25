@@ -1,12 +1,12 @@
+import { launchSceneBrowser, prepareScene } from './local-scene.mjs';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
 
 const url = process.argv[2] ?? 'http://localhost:5317';
-const browser = await chromium.launch({ channel: 'chrome', headless: true,
-  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await launchSceneBrowser({ mobile: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 },
     deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await prepareScene(page);
   const errors = [];
   const terrainRequests = new Set();
   page.on('pageerror', error => errors.push(error.message));
@@ -18,20 +18,34 @@ try {
     if (response.status() >= 400 && new URL(response.url()).origin === new URL(url).origin) errors.push(`${response.status()} ${response.url()}`);
   });
   await page.goto(url);
-  await page.waitForFunction(() => window.__ronda?.stats(), { timeout: 60000 });
+  await page.waitForFunction(() => window.__ronda?.stats(), null, { timeout: 60000 });
   await page.evaluate(() => { window.__ronda.view(1793, 'general'); window.__ronda.resume(); });
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1000);
   const budget = await page.evaluate(() => {
     const r = window.__ronda;
-    return { ...r.stats(), samples: r.dbg.composer.renderTarget1.samples,
+    return { ...r.stats(), samples: r.dbg.composer.readBuffer.samples,
+      buffers: r.dbg.composer.readBuffer.width, size: [r.dbg.renderer.domElement.width, r.dbg.renderer.domElement.height],
       shadowSize: r.dbg.sun.shadow.mapSize.x, aoWidth: r.dbg.gtao.width };
   });
   assert.equal(budget.quality, 1, 'Phones must start with sharp images and inexpensive effects');
-  assert.equal(budget.pixelRatio, 1.5);
+  assert.equal(budget.pixelRatio, 2);
+  assert.deepEqual(budget.size, [780, 1688]);
+  assert.equal(budget.buffers, 1, 'Direct mobile rendering needs no offscreen scene target');
   assert.equal(budget.samples, 0);
   assert.equal(budget.shadowSize, 1024);
   assert.equal(budget.aoWidth, 1, 'Disabled AO must not reserve full-screen buffers');
+  for (const [width, height] of [[844, 390], [1024, 1366], [1366, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(([w, h]) => {
+      const r = window.__ronda, canvas = r.dbg.renderer.domElement;
+      const tablet = Math.min(w, h) >= 700 && (navigator.deviceMemory ?? 8) > 4;
+      const limit = tablet ? 3_600_000 : 1_750_000;
+      const ratio = Math.min(2, Math.sqrt(limit / (w * h)));
+      return canvas.width === Math.floor(w * ratio) && canvas.height === Math.floor(h * ratio)
+        && canvas.width * canvas.height <= limit;
+    }, [width, height]);
+  }
   // A phone can lose its WebGL context when backgrounded or under GPU memory pressure.
   const before = await page.evaluate(() => {
     const r = window.__ronda;
@@ -39,10 +53,12 @@ try {
     if (!extension) throw new Error('Context loss extension unavailable');
     const stats = r.stats();
     window.__contextRestored = false;
+    window.__shadowReleased = false;
     r.dbg.renderer.domElement.addEventListener('webglcontextrestored', () => {
       window.__contextRestored = true;
     }, { once: true });
     r.dbg.renderer.domElement.addEventListener('webglcontextlost', () => {
+      window.__shadowReleased = r.dbg.sun.shadow.map === null;
       setTimeout(() => extension.restoreContext(), 100);
     }, { once: true });
     extension.loseContext();
@@ -50,6 +66,8 @@ try {
   });
   await page.waitForFunction(() => window.__contextRestored);
   await page.waitForTimeout(500);
+  assert.ok(await page.evaluate(() => window.__shadowReleased && window.__ronda.dbg.sun.shadow.map != null),
+    'The shadow target must be released before restoration and rebuilt on the new context');
   const after = await page.evaluate(() => window.__ronda.stats());
   assert.ok(after.renderedFrames > before.renderedFrames,
     'The paused visualization must redraw after WebGL context restoration');
@@ -63,7 +81,7 @@ try {
   await page.evaluate(() => { window.__ronda.view(2026, 'estacion'); window.__ronda.resume(); });
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(500);
-  for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [568, 320]]) {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [width, height]);
     await page.evaluate(() => { window.__ronda.view(-25000, 'general'); window.__ronda.resume(); });
@@ -76,6 +94,14 @@ try {
     assert.ok(layout.x >= 0 && layout.right <= width && layout.y >= 0 && layout.bottom <= height,
       `The language selector must fit ${width} × ${height}: ${JSON.stringify(layout)}`);
     assert.ok(layout.height >= 44 && layout.reachable, 'The selector must have a visible touch target');
+    const covered = await page.evaluate(() => [...document.querySelectorAll(
+      '#settings-btn, #info-btn, #era-toggle, .cam-modes button, .cam-views-title, .ui-toggle, .tl-play, #timeline-music',
+    )].filter(button => {
+      const box = button.getBoundingClientRect();
+      const center = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return !button.contains(center);
+    }).map(button => button.id || button.className || button.textContent));
+    assert.deepEqual(covered, [], `Controls covered at ${width} × ${height}`);
     await page.locator('#language-select').selectOption('en');
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
     await page.locator('#language-select').selectOption('es');
@@ -111,6 +137,9 @@ try {
   await page.waitForFunction(() => window.__ronda?.stats());
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await page.locator('#language-select').selectOption('es');
+  assert.equal(await page.locator('#era-toggle').getAttribute('aria-expanded'), 'false');
+  await page.locator('#era-toggle').click();
+  assert.equal(await page.locator('#era-body').isVisible(), true);
   await page.locator('#era-toggle').click();
   assert.ok(await page.locator('#era-card').evaluate(card => card.classList.contains('collapsed')));
   assert.deepEqual(errors, []);

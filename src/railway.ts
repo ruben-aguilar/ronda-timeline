@@ -55,7 +55,7 @@ export async function createRailway(dem: Dem) {
     group.add(mesh);
     return mesh;
   };
-  instances(rails, 0x61594d, 0.65);
+  const tracks = instances(rails, 0x61594d, 0.65);
   const ties = instances(sleepers, 0x999387);
 
   const vertices: number[] = [];
@@ -89,6 +89,7 @@ export async function createRailway(dem: Dem) {
       const distance = Math.hypot(camera.position.x - 650, camera.position.z + 1050, camera.position.y - ground(650, 1050));
       // Current mapping must not be presented as a reconstruction of the historic yard.
       group.visible = year >= 2022 && distance < 1500;
+      tracks.visible = distance < 950;
       ties.visible = distance < 650;
     },
   };

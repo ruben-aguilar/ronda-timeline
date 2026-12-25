@@ -1,3 +1,17 @@
+/* Variable Latin subsets from Google Fonts. See public/fonts for the SIL licenses. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-display: swap;
+  font-weight: 500 700;
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Inter;
+  font-display: swap;
+  font-weight: 400 600;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
 :root {
   --era: #7a5c3e;
   --ink: #f6f1e8;
@@ -28,6 +42,8 @@ button {
 #app { position: fixed; inset: 0; overflow: hidden; }
 #app canvas {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 .labels {
   position: absolute;
@@ -142,7 +158,7 @@ button {
   top: 16px;
   right: 24px;
   text-align: right;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 3px rgb(21 17 12 / 90%), 0 2px 12px rgb(21 17 12 / 65%);
 }
 #year {
   font: 600 76px/1 var(--serif);
@@ -178,12 +194,14 @@ button {
 }
 #language-control span { color: var(--gold); font-size: 11px; font-weight: 600; }
 #language-select {
-  min-height: 44px;
+  appearance: none;
+  height: 44px;
   width: 112px;
   padding: 8px 10px;
   border: 1px solid var(--gold);
   border-radius: 8px;
-  background: #29241f;
+  background: #29241f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f1c27d' stroke-width='1.6'/%3E%3C/svg%3E") right 10px center no-repeat;
+  padding-right: 24px;
   color: var(--ink);
   font: 500 16px var(--sans);
   cursor: pointer;
@@ -200,6 +218,7 @@ button {
   background: var(--glass-strong);
 }
 #graphics-status[hidden] { display: none; }
+#graphics-status p { max-width: 38ch; line-height: 1.5; text-wrap: balance; }
 #graphics-retry {
   min-height: 44px;
   padding: 10px 18px;
@@ -470,6 +489,32 @@ body.shot #splash {
   background: rgba(241, 194, 125, 0.25);
   color: var(--gold);
 }
+#timeline-music {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+#timeline-music:hover { border-color: var(--gold); }
+#timeline-music[aria-pressed="false"] { color: var(--muted); }
+#timeline-music svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#timeline-music[aria-pressed="true"] .sound-off,
+#timeline-music[aria-pressed="false"] .sound-on { display: none; }
 
 .tl-track {
   position: relative;
@@ -663,8 +708,8 @@ body.shot #splash {
 /* Labels in the 3D scene */
 .label {
   text-align: center;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-  transform: translateY(-6px);
+  color: #fffdf6;
+  text-shadow: 0 1px 2px #160f09, 0 0 4px #160f09, 0 0 8px #160f09;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -679,11 +724,12 @@ body.shot #splash {
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
 }
 .label-name {
-  font: 600 15px var(--serif);
+  font: 700 16px var(--serif);
 }
 .label-note {
-  font-size: 10px;
-  opacity: 0.85;
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff1d7;
 }
 .label.edge .label-name {
   font-size: 17px;
@@ -748,7 +794,6 @@ body.shot #splash {
 }
 
 @media (max-width: 860px) {
-  #era-text,
   .tl-growth-label,
   .tl-speed,
   .tl-tick {
@@ -757,11 +802,7 @@ body.shot #splash {
   #year {
     font-size: 44px;
   }
-  #cambar {
-    top: auto;
-    bottom: 170px;
-    transform: none;
-  }
+
 }
 
 /* Collapsible era card */
@@ -992,27 +1033,6 @@ body.shot #splash {
 .scene-settings button[aria-pressed="false"] { color: var(--muted); }
 .hide-names .label { display: none; }
 button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-@media (max-width: 700px) {
-
-  #era-card { top: 12px; left: 12px; width: calc(100vw - 136px); padding: 12px; max-height: 34vh; overflow-y: auto; }
-  #era-title { font-size: 25px; padding-right: 24px; }
-  #era-sub { font-size: 11px; }
-  #era-conf { font-size: 10px; }
-  #era-toggle { top: 8px; right: 8px; }
-  #cambar { right: 10px; bottom: calc(var(--timeline-height, 176px) + 92px); }
-  #timeline { left: 10px; right: 10px; padding: 10px 12px; }
-  .tl-era-name { font-size: 18px; }
-  #clock { top: 12px; right: 12px; width: 112px; }
-  #year { font-size: 36px; }
-  #cambar { bottom: calc(var(--timeline-height, 176px) + 32px); flex-direction: row; align-items: flex-end; gap: 6px; }
-  .cam-modes { flex-direction: row; gap: 2px; padding: 3px; }
-  .cam-modes button { width: 34px; font-size: 9px; }
-  .cam-modes button svg { width: 20px; height: 20px; }
-  #cambar .cam-views { width: 66px; }
-  #cambar .cam-views.open { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(240px, calc(100vw - 20px)); }
-  #cambar .ui-toggle { width: 68px; padding: 8px 4px; }
-  .cam-help { right: 0; top: auto; bottom: calc(100% + 8px); }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -1034,6 +1054,8 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); out
   cursor: pointer;
 }
 .ui-toggle:hover, .ui-toggle[aria-pressed="true"] { color: var(--gold); background: rgba(36, 30, 23, 0.88); }
+body.ui-hidden .cam-modes,
+body.ui-hidden .cam-views,
 body.ui-hidden #era-card,
 body.ui-hidden #clock,
 body.ui-hidden #timeline,
@@ -1059,10 +1081,6 @@ body.ui-hidden #lightbox { display: none !important; }
 #era-places button { border: 1px solid rgba(241, 194, 125, .3); border-radius: 6px; padding: 7px 9px; color: var(--gold); background: rgba(241, 194, 125, .07); font: 500 11px/1.4 var(--sans); text-align: left; cursor: pointer; }
 #era-places button:hover { background: rgba(241, 194, 125, .18); }
 .info-card { max-height: calc(100dvh - 48px); overflow-y: auto; }
-@media (max-width: 860px) {
-  body.ui-hidden #cambar { bottom: 20px; }
-}
-
 /* Short chapter stories, with extra detail and references behind separate disclosures. */
 #era-card { max-height: calc(100dvh - var(--timeline-height, 176px) - 114px); overflow-y: auto; }
 #era-more { margin: 0 0 12px; }
@@ -1079,14 +1097,187 @@ body.ui-hidden #lightbox { display: none !important; }
 .g-thumb small { position: absolute; top: 5px; left: 5px; max-width: calc(100% - 10px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(15, 13, 11, 0.78); color: var(--ink); padding: 3px 5px; border-radius: 4px; font-size: 9px; }
 .tl-tick.first { transform: none; }
 summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-@media (max-width: 860px) {
-  #era-text { display: block; }
-  #era-card { max-height: 44dvh; }
-}
 
-.music-controls { border-top: 1px solid var(--line); padding-top: 10px; }
-.scene-settings .music-controls button { width: 100%; border: 0; padding: 0 0 12px; }
-.music-controls input { width: 110px; accent-color: var(--gold); }
-.music-controls p { text-align: left; color: var(--muted); font-size: 10px; line-height: 1.5; margin: 10px 0 0; }
+.music-controls { border-top: 1px solid var(--line); }
+.scene-settings .music-controls button { width: 100%; min-height: 44px; border: 0; padding: 0; }
+.music-controls input { flex: 1; min-width: 0; width: 0; height: 44px; margin: 0; accent-color: var(--gold); }
+#music-level { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.music-controls p { text-align: left; color: var(--muted); font-size: 11px; line-height: 1.45; margin: 6px 0 0; }
 .music-controls p:empty { display: none; }
 .scene-settings { max-height: calc(100dvh - 170px); overflow-y: auto; }
+
+/* Avoid resampling the moving WebGL surface behind every control on touch screens. */
+@media (pointer: coarse) {
+  :root {
+    --glass: rgba(18, 16, 14, 0.82);
+    --glass-strong: rgba(14, 12, 11, 0.9);
+  }
+  #era-card, #timeline, #settings-btn, #info-btn, .cam-modes, .cam-views,
+  .info-card, .scene-settings, .ui-toggle { backdrop-filter: none; }
+}
+
+
+/* Preserve a clear strip of the gorge between the date and the camera controls. */
+@media (max-width: 860px), (max-height: 730px) {
+  #era-card, #era-card.collapsed {
+    top: 12px;
+    left: 12px;
+    max-width: min(410px, calc(100vw - 146px));
+    max-height: min(44dvh, calc(100dvh - var(--timeline-height, 144px) - 95px));
+    padding: 12px;
+  }
+  #era-title, #era-card.collapsed #era-title { font-size: 23px; padding-right: 30px; }
+  #era-sub { font-size: 11px; text-wrap: balance; }
+  #era-conf { font-size: 10px; }
+  #era-toggle { top: 9px; right: 9px; }
+  #era-toggle::after { content: ""; position: absolute; inset: -8px; }
+  #clock { top: 12px; right: 12px; width: 112px; }
+  #year { font-size: 36px; }
+  #count { font-size: 12px; }
+  #language-control { margin-top: 8px; }
+  #language-control span { display: none; }
+  #settings-btn, #info-btn { width: 44px; height: 44px; }
+  .clock-actions { margin-top: 6px; }
+}
+/* A vertical camera bar would overlap the clock on a landscape tablet. */
+@media (max-width: 860px), (max-height: 880px) {
+  #cambar {
+    top: auto;
+    right: 10px;
+    bottom: calc(var(--timeline-height, 144px) + 18px);
+    transform: none;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .cam-modes { flex-direction: row; gap: 2px; padding: 3px; }
+  .cam-modes button { width: clamp(36px, 11.5vw, 50px); min-height: 44px; font-size: 10px; }
+  .cam-modes button svg { width: 20px; height: 20px; }
+  .cam-views { padding: 3px; width: 68px; max-height: 52px; transition: none; }
+  .cam-views button.cam-views-title { min-height: 44px; padding: 5px; }
+  .cam-views.open {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    max-height: min(440px, calc(100dvh - var(--timeline-height, 144px) - 96px));
+    width: min(260px, calc(100vw - 20px));
+  }
+  #cambar:has(.cam-views.open) { z-index: 16; }
+  .cam-views.open button { min-height: 44px; white-space: normal; }
+  .ui-toggle { width: 68px; min-height: 52px; padding: 6px 4px; }
+  .cam-help { right: 0; top: auto; bottom: calc(100% + 8px); }
+  body.ui-hidden #cambar { bottom: 12px; }
+}
+@media (min-width: 861px) and (min-height: 731px) and (max-height: 880px) {
+  #cambar { right: 22px; bottom: calc(var(--timeline-height, 176px) + 30px); }
+}
+@media (max-width: 860px), (max-height: 730px) {
+  #timeline { left: 10px; right: 10px; bottom: 10px; padding: 9px 14px 12px; }
+  .tl-head { margin-bottom: 4px; gap: 12px; }
+  .tl-era-name { font-size: 18px; }
+  .tl-track { height: 74px; }
+  .tl-growth { height: 35px; }
+  .tl-events { top: 31px; }
+  .tl-eras { top: 48px; }
+  .tl-thumb { height: 67px; }
+  .tl-ticks, .tl-bubble { display: none; }
+  .tl-era { padding: 0; }
+  .tl-era span { display: none; }
+  .scene-settings {
+    max-height: calc(100dvh - var(--timeline-height, 144px) - 242px);
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 350px) {
+  #cambar { gap: 4px; }
+  .cam-modes button { width: 36px; }
+  .cam-views, .ui-toggle { width: 64px; }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #era-card.collapsed #era-sub { display: none; }
+  #era-card.collapsed { min-height: 48px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  /* Leave the middle of the valley open to both the eye and touch. */
+  #cambar { left: 10px; pointer-events: none; justify-content: flex-end; }
+  .cam-modes, .cam-views, .ui-toggle { pointer-events: auto; }
+  .cam-modes { margin-right: auto; }
+  #clock {
+    display: grid;
+    grid-template-columns: auto 112px 96px;
+    align-items: center;
+    column-gap: 10px;
+    width: auto;
+    top: 8px;
+    right: 10px;
+  }
+  #year { white-space: nowrap; font-size: 28px; }
+  #count { grid-column: 1; font-size: 11px; }
+  #language-control, .clock-actions { grid-row: 1 / 3; margin: 0; }
+  #language-control { grid-column: 2; }
+  .clock-actions { grid-column: 3; }
+  #era-card, #era-card.collapsed {
+    max-width: min(360px, calc(100vw - 400px));
+    top: 8px;
+    left: 10px;
+    max-height: calc(100dvh - var(--timeline-height, 80px) - 86px);
+  }
+  #era-title, #era-card.collapsed #era-title { font-size: 20px; }
+  #era-card.collapsed #era-sub { display: none; }
+  #timeline { display: flex; gap: 16px; align-items: center; padding: 4px 16px 6px 8px; }
+  .tl-head { margin: 0; }
+  .tl-now, .tl-speed { display: none; }
+  .tl-track { flex: 1; height: 62px; }
+  .tl-growth { height: 28px; }
+  .tl-events { top: 21px; }
+  .tl-eras { top: 37px; height: 21px; }
+  .tl-thumb { height: 52px; }
+  .scene-settings { max-height: calc(100dvh - var(--timeline-height, 80px) - 86px); }
+}
+@media (max-width: 540px) and (orientation: landscape) {
+  #clock { grid-template-columns: auto 112px; }
+  .clock-actions { grid-column: 2; grid-row: 3; margin-top: 6px; }
+  #era-card, #era-card.collapsed { max-width: calc(100vw - 292px); }
+}
+@media (pointer: coarse) {
+  .cam-help, .tl-tip { display: none; }
+}
+
+/* The other thumb can look around on the 3D surface at the same time. */
+#move-pad { display: none; }
+@media (any-pointer: coarse) {
+  body:has(#move-pad:not([hidden])) #era-card {
+    max-height: min(44dvh, calc(100dvh - var(--timeline-height, 144px) - 210px));
+  }
+  #move-pad:not([hidden]) {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 8;
+    left: 20px;
+    bottom: calc(var(--timeline-height, 144px) + 90px);
+    width: 94px;
+    height: 94px;
+    border-radius: 50%;
+    background: rgb(22 18 14 / 46%);
+    border: 1px solid rgb(255 248 235 / 44%);
+    touch-action: none;
+    user-select: none;
+  }
+  #move-pad span {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: rgb(241 194 125 / 54%);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 24%);
+    pointer-events: none;
+  }
+  body.ui-hidden #move-pad:not([hidden]) { bottom: 20px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #move-pad:not([hidden]) { bottom: calc(var(--timeline-height, 80px) + 82px); }
+  body:has(#move-pad:not([hidden])) #era-card {
+    max-height: max(48px, calc(100dvh - var(--timeline-height, 80px) - 192px));
+  }
+}

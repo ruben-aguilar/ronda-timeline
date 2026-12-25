@@ -17,9 +17,15 @@ Credit: © Instituto Geográfico Nacional, CC BY 4.0.
 [PNOA mosaic information](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad).
 Road-name credit: © OpenStreetMap contributors, ODbL.
 
-The detail image loads on demand when the camera is within 1300 m horizontally
-of this sector and the timeline passes 2020; it blends fully in at 2022.
-The base image remains visible while loading and if the request fails.
-It adds one texture, no terrain geometry or draw calls. Earlier historical
-imagery is unaffected. Edge fade is limited to the final 60 m of the map.
+The district preview loads on demand when the camera is within 1300 m
+horizontally of this sector and the timeline passes 2020. It blends fully in
+at 2022. The base image remains visible while loading and if the request
+fails. The additional detail uses the same terrain geometry and draw calls.
+Earlier historical imagery is unaffected.
+
+On mobile, the district image is 2048 px wide. A 600 m crop centred on
+[1700, 1700] m keeps the original sampling near the entrance from 2022.
+From 2025, the closest views can use a [May 2025 image](../src/closeups.json)
+centred on [1750, 1710] m. This image covers 307.2 m at 15 cm/px.
+Both crops share the [detail image budget](performance/README.md#what-changed-on-a-phone).
 The `Entrada noreste · A-367` view and the present-day gallery expose the area.

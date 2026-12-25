@@ -1,11 +1,14 @@
+import { createSquares } from "./squares";
+import { almocabar } from "./architecture";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Dem, elevation, Y_OFFSET } from "./data";
+import { Dem, surfaceHeight, Y_OFFSET } from "./data";
 import { orientedBox } from "./buildings";
 import { texturedMaterial } from "./textures";
 import { SKY_SAMPLE_GLSL } from "./sky";
 import { MODERN_PHOTO_GLSL } from "./modern-photo";
 import { terrainSurface, masonryWall } from "./modern-geometry";
+import { afterPaint } from "./scheduling";
 
 type Point = [number, number];
 interface Feature {
@@ -16,26 +19,37 @@ interface Feature {
   height?: string;
   surfaceFrom?: number;
 }
-interface Bucket {
+interface Sector {
   x: number; n: number;
   group: THREE.Group;
   detail: THREE.Group;
+}
+interface Bucket extends Sector {
   surfaces: THREE.BufferGeometry[];
   water: THREE.BufferGeometry[];
-  rims: THREE.BufferGeometry[];
+  rims: THREE.Matrix4[];
   walls: THREE.BufferGeometry[];
   fittings: THREE.Matrix4[];
   lines: number[];
 }
 
 /** Current map outlines. Fitting sizes and wall elevations are visual estimates. */
-export async function createModern(dem: Dem, roofTextures: Record<string, THREE.IUniform>, trees: THREE.Group, skyUniforms: Record<string, THREE.IUniform>) {
+export async function createModern(dem: Dem, roofTextures: Record<string, THREE.IUniform>, trees: THREE.Group,
+  skyUniforms: Record<string, THREE.IUniform>, invalidate: () => void) {
   const response = await fetch("data/modern.json");
   if (!response.ok) throw new Error(`Modern map detail: HTTP ${response.status}`);
   const { features, clearTreeIndices }: { features: Feature[]; clearTreeIndices: number[] } = await response.json();
+  // Loading the 2022 survey during playback must leave time in each frame
+  // for the camera and for updates to the dated aerial imagery.
+  let deadline = performance.now() + 4;
+  const pause = async () => {
+    await afterPaint();
+    deadline = performance.now() + 4;
+  };
   const treeMask = new Set(clearTreeIndices);
   const treeEdits: { mesh: THREE.InstancedMesh; index: number; original: THREE.Matrix4 }[] = [];
   for (const object of trees.children) {
+    if (performance.now() > deadline) await pause();
     const mesh = object as THREE.InstancedMesh;
     (mesh.userData.treeIndices as number[]).forEach((id,index) => {
       if (!treeMask.has(id)) return;
@@ -48,7 +62,8 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
   group.name = "Present-day mapped detail";
   group.visible = false;
   const buckets = new Map<string, Bucket>();
-  const ground = (x: number, n: number) => elevation(dem, x, n) - Y_OFFSET;
+  const ground = (x: number, n: number) => surfaceHeight(dem, x, n) - Y_OFFSET;
+  const updateSquares = createSquares(dem, ground, group, invalidate);
   const getBucket = (points: Point[]) => {
     const cx = points.reduce((s,p) => s+p[0],0)/points.length;
     const cn = points.reduce((s,p) => s+p[1],0)/points.length;
@@ -85,17 +100,18 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
     g.computeVertexNormals();
     return g;
   };
-  const edgeStrip = (a: Point,b: Point,width: number,height: number, level?: number) => {
-    const va = vector(a), vb = vector(b);
-    if (level !== undefined) { va.y=level;vb.y=level; }
-    const d=vb.clone().sub(va), g = new THREE.BoxGeometry(width,height,d.length());
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d.clone().normalize()));
-    g.translate((va.x+vb.x)/2,(va.y+vb.y)/2+height/2,(va.z+vb.z)/2);
-    return g;
+  // Pool sides are horizontal, so each strip only needs a transform of the
+  // shared unit box. Avoid constructing and merging thousands of box meshes.
+  const edgeStrip = (a: Point, b: Point, width: number, height: number, level: number) => {
+    const dx = b[0] - a[0], dz = a[1] - b[1];
+    return new THREE.Matrix4().makeRotationY(Math.atan2(dx, dz))
+      .scale(new THREE.Vector3(width, height, Math.hypot(dx, dz)))
+      .setPosition((a[0] + b[0]) / 2, level + height / 2, -(a[1] + b[1]) / 2);
   };
   const presentUniforms = { uPresentYear: { value: 2022 }, uPitchBox: { value: new THREE.Vector4() }, uPitchSize: { value: new THREE.Vector2() } };
   let wallCount=0;
   for (const f of features) {
+    if (performance.now() > deadline) await pause();
     const b=getBucket(f.points);
     const points = f.points.slice();
     const closed = points[0][0]===points.at(-1)![0] && points[0][1]===points.at(-1)![1];
@@ -110,7 +126,7 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
         const a=points[i],c=points[(i+1)%points.length];
         b.rims.push(edgeStrip(a,c,0.25,0.18,level-0.06));
         // Close the space below a level pool rim where the DEM slopes across the basin.
-        const low=Math.min(ground(...a),ground(...c))-0.25;
+        const low=Math.min(levels[i],levels[(i+1)%points.length])-0.25;
         b.rims.push(edgeStrip(a,c,0.18,level-low,low));
       }
     } else if (f.kind === "pitch") {
@@ -149,6 +165,8 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
       }
     } else if (f.kind === "fence" || f.kind === "city_wall") {
       const wall=f.kind==="city_wall";
+      // The two projecting towers are already part of the Almocábar model.
+      if (wall && (f.id === 596574326 || f.id === 596574328)) continue;
       const mappedHeight=Number.parseFloat(f.height ?? "");
       const h=Number.isFinite(mappedHeight)?THREE.MathUtils.clamp(mappedHeight,0.5,10):wall?5.5:1.8;
       if(wall) {
@@ -160,7 +178,7 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
           for(let j=0;j<count;j++) {
             const p:Point=[a[0]+(c[0]-a[0])*j/count,a[1]+(c[1]-a[1])*j/count];
             const q:Point=[a[0]+(c[0]-a[0])*(j+1)/count,a[1]+(c[1]-a[1])*(j+1)/count];
-            if(Math.hypot((p[0]+q[0])/2-114,(p[1]+q[1])/2+712)<19){flush();continue;}
+            if(Math.hypot((p[0]+q[0])/2-almocabar.x,(p[1]+q[1])/2-almocabar.n)<7.6){flush();continue;}
             if(!path.length)path.push(p);path.push(q);
           }
         }
@@ -173,6 +191,9 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
         for (let j=0;j<count;j++) {
           const p:Point=[a[0]+(c[0]-a[0])*j/count,a[1]+(c[1]-a[1])*j/count];
           const q:Point=[a[0]+(c[0]-a[0])*(j+1)/count,a[1]+(c[1]-a[1])*(j+1)/count];
+          // A mapped handrail can sit on a narrow path missing from the
+          // 5 m DEM. Do not stretch wire mesh across the gorge below it.
+          if (Math.abs(ground(...q) - ground(...p)) > length / count * 0.75) continue;
           beam(b.fittings,vector(p),vector(p,h),0.065);
           line(b.lines,vector(p,h),vector(q,h));
           line(b.lines,vector(p,h*0.45),vector(q,h*0.45));
@@ -198,7 +219,7 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
       uniform vec2 uPitchSize;
       ${MODERN_PHOTO_GLSL}`)
       .replace('#include <map_fragment>',`#include <map_fragment>
-      vec3 photo=modernPhoto(vMapUV);
+      vec3 photo=uModernReady>0.5 ? modernPhoto(vMapUV) : vec3(0.26,0.31,0.17);
       if (vTurf > 0.5 && uPresentYear >= 2023.0) {
         vec2 delta=vMapUV*4000.0-2000.0-uPitchBox.xy;
         vec2 p=vec2(dot(delta,uPitchBox.zw),dot(delta,vec2(-uPitchBox.w,uPitchBox.z)));
@@ -243,7 +264,13 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
   const wallMaterial=texturedMaterial('masonry',{albedo:[0.48,0.4,0.29],scale:0.7});
   const fittingMaterial=new THREE.MeshStandardMaterial({color:0xb9b9a9,roughness:0.62,metalness:0.35});
   const wireMaterial=new THREE.LineBasicMaterial({color:0x73796b,transparent:true,opacity:0.65});
-  const fittingGeometry=new THREE.BoxGeometry(1,1,1);
+  const box = new THREE.BoxGeometry();
+  const boxes = (transforms: THREE.Matrix4[], material: THREE.Material) => {
+    const mesh = new THREE.InstancedMesh(box, material, transforms.length);
+    transforms.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.computeBoundingSphere();
+    return mesh;
+  };
   const merge = (parts:THREE.BufferGeometry[],material:THREE.Material,parent:THREE.Group,shadow=false) => {
     if(!parts.length)return;
     const geometries=parts.map(g=>g.index?g.toNonIndexed():g);
@@ -253,24 +280,33 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
     }
     const geometry=mergeGeometries(geometries,false)!;
     const mesh=new THREE.Mesh(geometry,material);
-    mesh.name=material===surface?'Mapped court surfaces':material===water?'Pool water':material===wallMaterial?'Joined masonry walls':'Pool coping and basin walls';
+    mesh.name=material===surface?'Mapped court surfaces':material===water?'Pool water':'Joined masonry walls';
     mesh.receiveShadow=true;mesh.castShadow=shadow;
     parent.add(mesh);
     new Set([...parts,...geometries]).forEach(g=>g.dispose());
   };
+  // Keep only bounds and the final meshes in the per-frame closure. The
+  // temporary geometry, strips and line arrays can be reclaimed after merging.
+  const sectors: (Sector & { y: number; hasWall: boolean })[] = [];
   for(const b of buckets.values()) {
-    merge(b.surfaces,surface,b.group);merge(b.water,water,b.group);merge(b.rims,rim,b.group);
+    if (performance.now() > deadline) await pause();
+    merge(b.surfaces,surface,b.group);merge(b.water,water,b.group);
     merge(b.walls,wallMaterial,b.group,true);
-    if(b.fittings.length) {
-      const mesh=new THREE.InstancedMesh(fittingGeometry,fittingMaterial,b.fittings.length);
-      b.fittings.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();b.detail.add(mesh);
+    if (b.rims.length) {
+      const mesh = boxes(b.rims, rim);
+      mesh.name = 'Pool coping and basin walls';
+      mesh.receiveShadow = true;
+      b.group.add(mesh);
     }
+    if (b.fittings.length) b.detail.add(boxes(b.fittings, fittingMaterial));
     if(b.lines.length) {
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.lines,3));
       b.detail.add(new THREE.LineSegments(g,wireMaterial));
     }
+    sectors.push({ x: b.x, n: b.n, y: ground(b.x, b.n), group: b.group, detail: b.detail, hasWall: b.walls.length > 0 });
   }
-  group.userData = { source:'OpenStreetMap', features:features.length, sectors:buckets.size, mappedWallSegments:wallCount, correctedTrees:treeEdits.length/2 };
+  buckets.clear();
+  group.userData = { source:'OpenStreetMap', features:features.length, sectors:sectors.length, mappedWallSegments:wallCount, correctedTrees:treeEdits.length/2 };
   return {
     group,
     update(year:number,camera:THREE.Camera):boolean {
@@ -282,10 +318,11 @@ export async function createModern(dem: Dem, roofTextures: Record<string, THREE.
       }
       group.visible=visible;
       if(!visible)return changed;
-      for(const b of buckets.values()) {
-        const distance=Math.hypot(camera.position.x-b.x,camera.position.z+b.n,camera.position.y-ground(b.x,b.n));
+      if (updateSquares(camera)) changed = true;
+      for(const b of sectors) {
+        const distance=Math.hypot(camera.position.x-b.x,camera.position.z+b.n,camera.position.y-b.y);
         const show=distance<(b.group.visible?2250:2100), detail=distance<(b.detail.visible?850:750);
-        changed ||= b.group.visible!==show || b.detail.visible!==detail;
+        changed ||= b.hasWall && b.group.visible !== show;
         b.group.visible=show;b.detail.visible=detail;
       }
       return changed;

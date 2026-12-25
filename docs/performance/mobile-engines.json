@@ -1,0 +1,1742 @@
+{
+  "host": "Apple M6",
+  "conditions": "Emulated browser engines. See README.md for method and limitations.",
+  "results": [
+    {
+      "device": "iPhone 17",
+      "platform": "iOS 26.4 Simulator, WKWebView",
+      "viewport": [
+        402,
+        778
+      ],
+      "deviceScaleFactor": 3,
+      "buffer": [
+        804,
+        1556
+      ],
+      "samplers": 16,
+      "maxTexture": 8192,
+      "reportedMemoryGB": null,
+      "renderer": "Apple GPU",
+      "views": [
+        {
+          "year": -25000,
+          "id": "general",
+          "rendered": 5,
+          "extra": 0,
+          "calls": 55,
+          "triangles": 368851,
+          "quality": 1,
+          "detail": [],
+          "peakMiB": 0
+        },
+        {
+          "year": 1793,
+          "id": "puente",
+          "rendered": 9,
+          "extra": 0,
+          "calls": 77,
+          "triangles": 610506,
+          "quality": 1,
+          "detail": [
+            "historic.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "general",
+          "rendered": 14,
+          "extra": 0,
+          "calls": 235,
+          "triangles": 785445,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "alameda",
+          "rendered": 18,
+          "extra": 0,
+          "calls": 155,
+          "triangles": 720512,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp",
+            "near/alameda.webp",
+            "ortho_2024_center.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "socorro",
+          "rendered": 22,
+          "extra": 0,
+          "calls": 278,
+          "triangles": 1509889,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp",
+            "ortho_2024_center.webp",
+            "near/toros.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "estacion",
+          "rendered": 26,
+          "extra": 0,
+          "calls": 86,
+          "triangles": 437016,
+          "quality": 1,
+          "detail": [
+            "ortho_2024_center.webp",
+            "near/estacion.webp",
+            "ortho_station.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "puente",
+          "rendered": 30,
+          "extra": 0,
+          "calls": 173,
+          "triangles": 843353,
+          "quality": 1,
+          "detail": [
+            "ortho_2024_center.webp",
+            "near/tajo.webp",
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "general",
+          "rendered": 32,
+          "extra": 0,
+          "calls": 235,
+          "triangles": 785445,
+          "quality": 1,
+          "detail": [
+            "ortho_2024_center.webp",
+            "near/tajo.webp",
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 1793,
+          "id": "puente",
+          "rendered": 408,
+          "extra": 0,
+          "calls": 75,
+          "triangles": 614378,
+          "quality": 1,
+          "detail": [
+            "historic.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "puente",
+          "rendered": 786,
+          "extra": 0,
+          "calls": 173,
+          "triangles": 841337,
+          "quality": 1,
+          "detail": [
+            "near/tajo.webp",
+            "ortho_tajo.webp",
+            "ortho_2024_center.webp"
+          ],
+          "peakMiB": 64
+        }
+      ],
+      "bridgeLighting": [
+        {
+          "id": "actual",
+          "avg": 76.2,
+          "bridge": 118.2,
+          "left": 56.4,
+          "rock": 79.9,
+          "sky": 84,
+          "error": 0
+        },
+        {
+          "id": "no shadows",
+          "avg": 79.2,
+          "bridge": 119.3,
+          "left": 58.1,
+          "rock": 80.7,
+          "sky": 84,
+          "error": 0
+        },
+        {
+          "id": "ambient only",
+          "avg": 24.8,
+          "bridge": 22.6,
+          "left": 6.5,
+          "rock": 24.9,
+          "sky": 84,
+          "error": 0
+        },
+        {
+          "id": "restored",
+          "avg": 76.2,
+          "bridge": 118.2,
+          "left": 56.4,
+          "rock": 79.9,
+          "sky": 84,
+          "error": 0
+        }
+      ],
+      "motion": [
+        {
+          "name": "cine",
+          "frames": 310,
+          "ms": 5200,
+          "fps": 59.6,
+          "from": 1,
+          "to": 1,
+          "start": 2026,
+          "end": 2026,
+          "p50": 17,
+          "p95": 17,
+          "over38": 0,
+          "shadowFrames": 19
+        },
+        {
+          "name": "timeline",
+          "frames": 309,
+          "ms": 5200,
+          "fps": 59.4,
+          "from": 1,
+          "to": 1,
+          "start": 1796.1,
+          "end": 1813.9,
+          "p50": 17,
+          "p95": 18,
+          "over38": 1,
+          "shadowFrames": 62
+        }
+      ],
+      "contextCreationError": 0,
+      "fullTour": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 18061,
+          "seconds": 303.014,
+          "fps": 59.60450672246167,
+          "medianMs": 17,
+          "p95Ms": 20,
+          "p99Ms": 25,
+          "over38Ms": 23,
+          "slowest": [
+            {
+              "ms": 68,
+              "year": -646.38
+            },
+            {
+              "ms": 65,
+              "year": 2022.01
+            },
+            {
+              "ms": 64,
+              "year": 1806.04
+            },
+            {
+              "ms": 60,
+              "year": -9071.02
+            },
+            {
+              "ms": 57,
+              "year": 1759.04
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 1,
+          "maxTextures": 53,
+          "peakDetailBytes": 67108864,
+          "shadowFrames": 3618
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 362,
+          "triangles": 795813,
+          "budget": 67108864,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": 19,
+            "quality": 1,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1732
+          },
+          {
+            "seconds": 60,
+            "year": 777,
+            "quality": 1,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3528
+          },
+          {
+            "seconds": 90,
+            "year": 1059,
+            "quality": 1,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5324
+          },
+          {
+            "seconds": 120,
+            "year": 1429,
+            "quality": 1,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 7117
+          },
+          {
+            "seconds": 150,
+            "year": 1700,
+            "quality": 1,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 8914
+          },
+          {
+            "seconds": 180,
+            "year": 1788,
+            "quality": 1,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10712
+          },
+          {
+            "seconds": 210,
+            "year": 1893,
+            "quality": 1,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12507
+          },
+          {
+            "seconds": 240,
+            "year": 1942,
+            "quality": 1,
+            "textures": 51,
+            "detailMiB": 42.67,
+            "draws": 14303
+          },
+          {
+            "seconds": 270,
+            "year": 1986,
+            "quality": 1,
+            "textures": 52,
+            "detailMiB": 42.67,
+            "draws": 16093
+          },
+          {
+            "seconds": 300,
+            "year": 2023,
+            "quality": 1,
+            "textures": 52,
+            "detailMiB": 42.67,
+            "draws": 17888
+          }
+        ]
+      },
+      "musicBeforeWarmup": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 17780,
+          "seconds": 303.022,
+          "fps": 58.6756077116513,
+          "medianMs": 17,
+          "p95Ms": 22,
+          "p99Ms": 26,
+          "over38Ms": 16,
+          "slowest": [
+            {
+              "ms": 58,
+              "year": 2022
+            },
+            {
+              "ms": 54,
+              "year": -9132.87
+            },
+            {
+              "ms": 53,
+              "year": 1806.01
+            },
+            {
+              "ms": 53,
+              "year": -646.2
+            },
+            {
+              "ms": 51,
+              "year": 2004.2
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 1,
+          "maxTextures": 53,
+          "peakDetailBytes": 67108864,
+          "shadowFrames": 3594,
+          "audio": {
+            "starts": 567,
+            "late": 0,
+            "last": 303.05333333333147,
+            "state": "running",
+            "clock": 303.01866666666666,
+            "sampleRate": 48000
+          }
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 361,
+          "triangles": 793443,
+          "budget": 67108864,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": 18,
+            "quality": 1,
+            "audio": 27,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1733
+          },
+          {
+            "seconds": 60,
+            "year": 777,
+            "quality": 1,
+            "audio": 57,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3467
+          },
+          {
+            "seconds": 90,
+            "year": 1059,
+            "quality": 1,
+            "audio": 120,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5214
+          },
+          {
+            "seconds": 120,
+            "year": 1429,
+            "quality": 1,
+            "audio": 182,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 6969
+          },
+          {
+            "seconds": 150,
+            "year": 1700,
+            "quality": 1,
+            "audio": 251,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 8719
+          },
+          {
+            "seconds": 180,
+            "year": 1788,
+            "quality": 1,
+            "audio": 321,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10454
+          },
+          {
+            "seconds": 210,
+            "year": 1893,
+            "quality": 1,
+            "audio": 390,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12225
+          },
+          {
+            "seconds": 240,
+            "year": 1942,
+            "quality": 1,
+            "audio": 454,
+            "textures": 51,
+            "detailMiB": 42.67,
+            "draws": 14019
+          },
+          {
+            "seconds": 270,
+            "year": 1986,
+            "quality": 1,
+            "audio": 491,
+            "textures": 52,
+            "detailMiB": 42.67,
+            "draws": 15811
+          },
+          {
+            "seconds": 300,
+            "year": 2023,
+            "quality": 1,
+            "audio": 560,
+            "textures": 52,
+            "detailMiB": 42.67,
+            "draws": 17606
+          }
+        ],
+        "contextCreationError": 0
+      },
+      "musicTour": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 17749,
+          "seconds": 303.018,
+          "fps": 58.57407810757117,
+          "medianMs": 17,
+          "p95Ms": 23,
+          "p99Ms": 27,
+          "over38Ms": 16,
+          "transitionMaxMs": {
+            "1759": 40,
+            "1806": 31,
+            "2022": 45,
+            "-647": 40
+          },
+          "slowest": [
+            {
+              "ms": 51,
+              "year": 2004.19
+            },
+            {
+              "ms": 50,
+              "year": -204.09
+            },
+            {
+              "ms": 49,
+              "year": 1935.18
+            },
+            {
+              "ms": 49,
+              "year": -9132.87
+            },
+            {
+              "ms": 46,
+              "year": 1977.19
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 1,
+          "maxTextures": 53,
+          "peakDetailBytes": 67108864,
+          "shadowFrames": 3592,
+          "audio": {
+            "starts": 567,
+            "late": 0,
+            "last": 303.0426666666648,
+            "state": "running",
+            "clock": 303.008,
+            "sampleRate": 48000
+          }
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 361,
+          "triangles": 793443,
+          "budget": 67108864,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": 18,
+            "quality": 1,
+            "audio": 27,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1724
+          },
+          {
+            "seconds": 60,
+            "year": 777,
+            "quality": 1,
+            "audio": 57,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3455
+          },
+          {
+            "seconds": 90,
+            "year": 1059,
+            "quality": 1,
+            "audio": 120,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5199
+          },
+          {
+            "seconds": 120,
+            "year": 1429,
+            "quality": 1,
+            "audio": 182,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 6949
+          },
+          {
+            "seconds": 150,
+            "year": 1700,
+            "quality": 1,
+            "audio": 251,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 8694
+          },
+          {
+            "seconds": 180,
+            "year": 1788,
+            "quality": 1,
+            "audio": 320,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10429
+          },
+          {
+            "seconds": 210,
+            "year": 1893,
+            "quality": 1,
+            "audio": 390,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12197
+          },
+          {
+            "seconds": 240,
+            "year": 1942,
+            "quality": 1,
+            "audio": 454,
+            "textures": 51,
+            "detailMiB": 42.67,
+            "draws": 13992
+          },
+          {
+            "seconds": 270,
+            "year": 1986,
+            "quality": 1,
+            "audio": 491,
+            "textures": 52,
+            "detailMiB": 42.67,
+            "draws": 15782
+          },
+          {
+            "seconds": 300,
+            "year": 2023,
+            "quality": 1,
+            "audio": 560,
+            "textures": 52,
+            "detailMiB": 42.67,
+            "draws": 17576
+          }
+        ],
+        "contextCreationError": 0
+      }
+    },
+    {
+      "device": "iPad mini (A17 Pro)",
+      "platform": "iPadOS 27.0 Simulator, WKWebView",
+      "viewport": [
+        744,
+        1081
+      ],
+      "deviceScaleFactor": 2,
+      "buffer": [
+        1488,
+        2162
+      ],
+      "samplers": 16,
+      "maxTexture": 8192,
+      "reportedMemoryGB": null,
+      "renderer": "Apple GPU",
+      "views": [
+        {
+          "year": -25000,
+          "id": "general",
+          "rendered": 5,
+          "extra": 0,
+          "calls": 68,
+          "triangles": 440749,
+          "quality": 1,
+          "detail": [],
+          "peakMiB": 0
+        },
+        {
+          "year": 1793,
+          "id": "puente",
+          "rendered": 10,
+          "extra": 0,
+          "calls": 75,
+          "triangles": 610428,
+          "quality": 1,
+          "detail": [
+            "historic.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "general",
+          "rendered": 15,
+          "extra": 0,
+          "calls": 282,
+          "triangles": 866185,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "alameda",
+          "rendered": 20,
+          "extra": 0,
+          "calls": 176,
+          "triangles": 756460,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp",
+            "near/alameda.webp",
+            "ortho_2024_center.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "socorro",
+          "rendered": 24,
+          "extra": 0,
+          "calls": 292,
+          "triangles": 1548871,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp",
+            "ortho_2024_center.webp",
+            "near/toros.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "estacion",
+          "rendered": 28,
+          "extra": 0,
+          "calls": 98,
+          "triangles": 462764,
+          "quality": 1,
+          "detail": [
+            "ortho_2024_center.webp",
+            "near/estacion.webp",
+            "ortho_station.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "puente",
+          "rendered": 32,
+          "extra": 0,
+          "calls": 173,
+          "triangles": 843353,
+          "quality": 1,
+          "detail": [
+            "ortho_2024_center.webp",
+            "near/tajo.webp",
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "general",
+          "rendered": 34,
+          "extra": 0,
+          "calls": 282,
+          "triangles": 866185,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 1793,
+          "id": "puente",
+          "rendered": 412,
+          "extra": 0,
+          "calls": 75,
+          "triangles": 614378,
+          "quality": 1,
+          "detail": [
+            "historic.webp"
+          ],
+          "peakMiB": 64
+        },
+        {
+          "year": 2026,
+          "id": "puente",
+          "rendered": 793,
+          "extra": 0,
+          "calls": 175,
+          "triangles": 841487,
+          "quality": 1,
+          "detail": [
+            "near/tajo.webp",
+            "ortho_tajo.webp",
+            "ortho_2024_center.webp"
+          ],
+          "peakMiB": 64
+        }
+      ],
+      "bridgeLighting": [
+        {
+          "id": "actual",
+          "avg": 72.7,
+          "bridge": 77.7,
+          "left": 50.9,
+          "rock": 75.6,
+          "sky": 98.6,
+          "error": 0
+        },
+        {
+          "id": "no shadows",
+          "avg": 76,
+          "bridge": 78,
+          "left": 53.2,
+          "rock": 76.4,
+          "sky": 98.6,
+          "error": 0
+        },
+        {
+          "id": "ambient only",
+          "avg": 23.1,
+          "bridge": 20.7,
+          "left": 5.9,
+          "rock": 24.1,
+          "sky": 98.6,
+          "error": 0
+        },
+        {
+          "id": "restored",
+          "avg": 72.7,
+          "bridge": 77.7,
+          "left": 50.9,
+          "rock": 75.6,
+          "sky": 98.6,
+          "error": 0
+        }
+      ],
+      "motion": [
+        {
+          "name": "cine",
+          "frames": 312,
+          "ms": 5200,
+          "fps": 60,
+          "from": 1,
+          "to": 1,
+          "start": 2026,
+          "end": 2026,
+          "p50": 17,
+          "p95": 18,
+          "over38": 0,
+          "shadowFrames": 19
+        },
+        {
+          "name": "timeline",
+          "frames": 311,
+          "ms": 5200,
+          "fps": 59.8,
+          "from": 1,
+          "to": 1,
+          "start": 1796.1,
+          "end": 1813.8,
+          "p50": 17,
+          "p95": 17,
+          "over38": 1,
+          "shadowFrames": 62
+        }
+      ],
+      "contextCreationError": 0
+    },
+    {
+      "device": "Pixel 8",
+      "platform": "Android 16 emulator, Android System WebView 133.0.6943.137",
+      "viewport": [
+        412,
+        840
+      ],
+      "deviceScaleFactor": 2.625,
+      "buffer": [
+        700,
+        1427
+      ],
+      "samplers": 16,
+      "maxTexture": 4096,
+      "reportedMemoryGB": 2,
+      "renderer": "Android Emulator OpenGL ES Translator (Apple M6)",
+      "views": [
+        {
+          "year": -25000,
+          "id": "general",
+          "rendered": 6,
+          "extra": 0,
+          "calls": 55,
+          "triangles": 368851,
+          "quality": 1,
+          "detail": [],
+          "peakMiB": 0
+        },
+        {
+          "year": 1793,
+          "id": "puente",
+          "rendered": 15,
+          "extra": 0,
+          "calls": 75,
+          "triangles": 610428,
+          "quality": 1,
+          "detail": [
+            "historic.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "general",
+          "rendered": 22,
+          "extra": 0,
+          "calls": 227,
+          "triangles": 761961,
+          "quality": 1,
+          "detail": [
+            "ortho_tajo.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "alameda",
+          "rendered": 26,
+          "extra": 0,
+          "calls": 153,
+          "triangles": 719840,
+          "quality": 1,
+          "detail": [
+            "near/alameda.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "socorro",
+          "rendered": 33,
+          "extra": 0,
+          "calls": 137,
+          "triangles": 675321,
+          "quality": 1,
+          "detail": [
+            "near/toros.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "estacion",
+          "rendered": 36,
+          "extra": 0,
+          "calls": 85,
+          "triangles": 436108,
+          "quality": 1,
+          "detail": [
+            "near/estacion.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "puente",
+          "rendered": 40,
+          "extra": 0,
+          "calls": 157,
+          "triangles": 831203,
+          "quality": 1,
+          "detail": [
+            "near/tajo.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "general",
+          "rendered": 42,
+          "extra": 0,
+          "calls": 227,
+          "triangles": 761961,
+          "quality": 1,
+          "detail": [
+            "near/tajo.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 1793,
+          "id": "puente",
+          "rendered": 421,
+          "extra": 0,
+          "calls": 75,
+          "triangles": 614378,
+          "quality": 1,
+          "detail": [
+            "historic.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        },
+        {
+          "year": 2026,
+          "id": "puente",
+          "rendered": 799,
+          "extra": 0,
+          "calls": 170,
+          "triangles": 838619,
+          "quality": 1,
+          "detail": [
+            "near/tajo.webp"
+          ],
+          "peakMiB": 21.333333333333332
+        }
+      ],
+      "bridgeLighting": [
+        {
+          "id": "actual",
+          "avg": 74.7,
+          "bridge": 107.3,
+          "left": 63.2,
+          "rock": 83.5,
+          "sky": 87.2,
+          "error": 0
+        },
+        {
+          "id": "no shadows",
+          "avg": 78.2,
+          "bridge": 108.3,
+          "left": 63.7,
+          "rock": 84.6,
+          "sky": 87.2,
+          "error": 0
+        },
+        {
+          "id": "ambient only",
+          "avg": 23.4,
+          "bridge": 20.6,
+          "left": 6.2,
+          "rock": 22.9,
+          "sky": 87.2,
+          "error": 0
+        },
+        {
+          "id": "restored",
+          "avg": 74.7,
+          "bridge": 107.3,
+          "left": 63.2,
+          "rock": 83.5,
+          "sky": 87.2,
+          "error": 0
+        }
+      ],
+      "motion": [
+        {
+          "name": "cine",
+          "frames": 312,
+          "ms": 5200,
+          "fps": 60,
+          "from": 1,
+          "to": 1,
+          "start": 2026,
+          "end": 2026,
+          "p50": 16.7,
+          "p95": 16.7,
+          "over38": 0,
+          "shadowFrames": 19
+        },
+        {
+          "name": "timeline",
+          "frames": 309,
+          "ms": 5217,
+          "fps": 59.2,
+          "from": 1,
+          "to": 1,
+          "start": 1796.1,
+          "end": 1813.9,
+          "p50": 16.7,
+          "p95": 16.8,
+          "over38": 1,
+          "shadowFrames": 62
+        }
+      ],
+      "contextCreationError": 0,
+      "fullTour": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 18169,
+          "seconds": 303.0319,
+          "fps": 59.95738402458618,
+          "medianMs": 16.7,
+          "p95Ms": 18.3,
+          "p99Ms": 19.9,
+          "over38Ms": 9,
+          "slowest": [
+            {
+              "ms": 100.9,
+              "year": 1806
+            },
+            {
+              "ms": 80.1,
+              "year": 2022
+            },
+            {
+              "ms": 56,
+              "year": -646.89
+            },
+            {
+              "ms": 53.4,
+              "year": -794.52
+            },
+            {
+              "ms": 43.7,
+              "year": 880.21
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 1,
+          "maxTextures": 53,
+          "peakDetailBytes": 22369621.333333332,
+          "shadowFrames": 3630
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 351,
+          "triangles": 770553,
+          "budget": 22369621.333333332,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": 18,
+            "quality": 1,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1801
+          },
+          {
+            "seconds": 60,
+            "year": 777,
+            "quality": 1,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3601
+          },
+          {
+            "seconds": 90,
+            "year": 1059,
+            "quality": 1,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5402
+          },
+          {
+            "seconds": 120,
+            "year": 1429,
+            "quality": 1,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 7203
+          },
+          {
+            "seconds": 150,
+            "year": 1700,
+            "quality": 1,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 9003
+          },
+          {
+            "seconds": 180,
+            "year": 1788,
+            "quality": 1,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10804
+          },
+          {
+            "seconds": 210,
+            "year": 1893,
+            "quality": 1,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12599
+          },
+          {
+            "seconds": 240,
+            "year": 1942,
+            "quality": 1,
+            "textures": 51,
+            "detailMiB": 21.33,
+            "draws": 14399
+          },
+          {
+            "seconds": 270,
+            "year": 1986,
+            "quality": 1,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 16200
+          },
+          {
+            "seconds": 300,
+            "year": 2023,
+            "quality": 1,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 17998
+          }
+        ]
+      },
+      "simulatorOverlap": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 17966,
+          "seconds": 304.7961000000001,
+          "fps": 58.944323762672795,
+          "medianMs": 16.7,
+          "p95Ms": 18.6,
+          "p99Ms": 21.5,
+          "over38Ms": 62,
+          "slowest": [
+            {
+              "ms": 1156.2,
+              "year": -8277.26
+            },
+            {
+              "ms": 252.7,
+              "year": -7539.16
+            },
+            {
+              "ms": 214.9,
+              "year": -670.12
+            },
+            {
+              "ms": 207.3,
+              "year": -700.03
+            },
+            {
+              "ms": 180.7,
+              "year": -1096.32
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 0,
+          "maxTextures": 53,
+          "peakDetailBytes": 22369621.333333332,
+          "shadowFrames": 3625,
+          "audio": {
+            "starts": 568,
+            "late": 0,
+            "last": 304.0026666666648,
+            "state": "running",
+            "clock": 303.928,
+            "sampleRate": 48000
+          }
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 351,
+          "triangles": 770553,
+          "budget": 22369621.333333332,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": -32,
+            "quality": 1,
+            "audio": 26,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1493
+          },
+          {
+            "seconds": 60,
+            "year": 747,
+            "quality": 1,
+            "audio": 55,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3293
+          },
+          {
+            "seconds": 90,
+            "year": 1057,
+            "quality": 1,
+            "audio": 118,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5094
+          },
+          {
+            "seconds": 120,
+            "year": 1404,
+            "quality": 1,
+            "audio": 180,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 6894
+          },
+          {
+            "seconds": 150,
+            "year": 1685,
+            "quality": 1,
+            "audio": 248,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 8694
+          },
+          {
+            "seconds": 180,
+            "year": 1783,
+            "quality": 1,
+            "audio": 317,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10494
+          },
+          {
+            "seconds": 210,
+            "year": 1887,
+            "quality": 1,
+            "audio": 387,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12288
+          },
+          {
+            "seconds": 240,
+            "year": 1939,
+            "quality": 1,
+            "audio": 453,
+            "textures": 51,
+            "detailMiB": 21.33,
+            "draws": 14088
+          },
+          {
+            "seconds": 270,
+            "year": 1984,
+            "quality": 1,
+            "audio": 488,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 15889
+          },
+          {
+            "seconds": 300,
+            "year": 2020,
+            "quality": 1,
+            "audio": 557,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 17690
+          }
+        ],
+        "contextCreationError": 0
+      },
+      "musicBeforeWarmup": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 18157,
+          "seconds": 303.02330000000006,
+          "fps": 59.919484739292315,
+          "medianMs": 16.7,
+          "p95Ms": 18.4,
+          "p99Ms": 20,
+          "over38Ms": 10,
+          "slowest": [
+            {
+              "ms": 127.5,
+              "year": 1806.06
+            },
+            {
+              "ms": 77.7,
+              "year": 2022.01
+            },
+            {
+              "ms": 59.1,
+              "year": -646.81
+            },
+            {
+              "ms": 49.3,
+              "year": 1759.04
+            },
+            {
+              "ms": 42.9,
+              "year": 880.3
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 1,
+          "maxTextures": 53,
+          "peakDetailBytes": 22369621.333333332,
+          "shadowFrames": 3635,
+          "audio": {
+            "starts": 567,
+            "late": 0,
+            "last": 303.3653333333315,
+            "state": "running",
+            "clock": 303.29066666666665,
+            "sampleRate": 48000
+          }
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 351,
+          "triangles": 770553,
+          "budget": 22369621.333333332,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": 18,
+            "quality": 1,
+            "audio": 27,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1803
+          },
+          {
+            "seconds": 60,
+            "year": 777,
+            "quality": 1,
+            "audio": 57,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3602
+          },
+          {
+            "seconds": 90,
+            "year": 1059,
+            "quality": 1,
+            "audio": 120,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5403
+          },
+          {
+            "seconds": 120,
+            "year": 1429,
+            "quality": 1,
+            "audio": 182,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 7203
+          },
+          {
+            "seconds": 150,
+            "year": 1700,
+            "quality": 1,
+            "audio": 251,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 9003
+          },
+          {
+            "seconds": 180,
+            "year": 1788,
+            "quality": 1,
+            "audio": 320,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10803
+          },
+          {
+            "seconds": 210,
+            "year": 1893,
+            "quality": 1,
+            "audio": 390,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12584
+          },
+          {
+            "seconds": 240,
+            "year": 1942,
+            "quality": 1,
+            "audio": 454,
+            "textures": 51,
+            "detailMiB": 21.33,
+            "draws": 14385
+          },
+          {
+            "seconds": 270,
+            "year": 1986,
+            "quality": 1,
+            "audio": 491,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 16186
+          },
+          {
+            "seconds": 300,
+            "year": 2023,
+            "quality": 1,
+            "audio": 560,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 17985
+          }
+        ],
+        "contextCreationError": 0
+      },
+      "musicTour": {
+        "tour": {
+          "startYear": -25000,
+          "endYear": 2026,
+          "speed": 1,
+          "frames": 18141,
+          "seconds": 303.0183,
+          "fps": 59.86767135846251,
+          "medianMs": 16.7,
+          "p95Ms": 18.6,
+          "p99Ms": 20.7,
+          "over38Ms": 8,
+          "transitionMaxMs": {
+            "1759": 26.7,
+            "1806": 24.6,
+            "2022": 22.2,
+            "-647": 33.5
+          },
+          "slowest": [
+            {
+              "ms": 52.6,
+              "year": 1808.65
+            },
+            {
+              "ms": 50.1,
+              "year": 1811.03
+            },
+            {
+              "ms": 44,
+              "year": 1779.03
+            },
+            {
+              "ms": 43.5,
+              "year": 880.22
+            },
+            {
+              "ms": 43.3,
+              "year": 1280.15
+            }
+          ],
+          "startQuality": 1,
+          "endQuality": 1,
+          "minQuality": 1,
+          "maxTextures": 53,
+          "peakDetailBytes": 22369621.333333332,
+          "shadowFrames": 3627,
+          "audio": {
+            "starts": 568,
+            "late": 0,
+            "last": 303.2746666666648,
+            "state": "running",
+            "clock": 303.29066666666665,
+            "sampleRate": 48000
+          }
+        },
+        "postflight": {
+          "extra": 0,
+          "quality": 1,
+          "evictions": 4,
+          "uploads": 52,
+          "draws": 351,
+          "triangles": 770553,
+          "budget": 22369621.333333332,
+          "after": 0,
+          "before": 0,
+          "city": true,
+          "contextLost": false
+        },
+        "progress": [
+          {
+            "seconds": 30,
+            "year": 18,
+            "quality": 1,
+            "audio": 27,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 1804
+          },
+          {
+            "seconds": 60,
+            "year": 777,
+            "quality": 1,
+            "audio": 59,
+            "textures": 14,
+            "detailMiB": 21.33,
+            "draws": 3604
+          },
+          {
+            "seconds": 90,
+            "year": 1059,
+            "quality": 1,
+            "audio": 121,
+            "textures": 21,
+            "detailMiB": 21.33,
+            "draws": 5404
+          },
+          {
+            "seconds": 120,
+            "year": 1429,
+            "quality": 1,
+            "audio": 183,
+            "textures": 35,
+            "detailMiB": 21.33,
+            "draws": 7204
+          },
+          {
+            "seconds": 150,
+            "year": 1700,
+            "quality": 1,
+            "audio": 252,
+            "textures": 38,
+            "detailMiB": 21.33,
+            "draws": 9004
+          },
+          {
+            "seconds": 180,
+            "year": 1788,
+            "quality": 1,
+            "audio": 321,
+            "textures": 45,
+            "detailMiB": 21.33,
+            "draws": 10803
+          },
+          {
+            "seconds": 210,
+            "year": 1893,
+            "quality": 1,
+            "audio": 391,
+            "textures": 50,
+            "detailMiB": 21.33,
+            "draws": 12574
+          },
+          {
+            "seconds": 240,
+            "year": 1942,
+            "quality": 1,
+            "audio": 455,
+            "textures": 51,
+            "detailMiB": 21.33,
+            "draws": 14373
+          },
+          {
+            "seconds": 270,
+            "year": 1986,
+            "quality": 1,
+            "audio": 492,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 16172
+          },
+          {
+            "seconds": 300,
+            "year": 2023,
+            "quality": 1,
+            "audio": 562,
+            "textures": 52,
+            "detailMiB": 21.33,
+            "draws": 17971
+          }
+        ],
+        "contextCreationError": 0
+      }
+    }
+  ]
+}

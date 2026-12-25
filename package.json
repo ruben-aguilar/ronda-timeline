@@ -8,10 +8,18 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "node tools/check.mjs",
-    "check:mobile-trees": "node tools/check-mobile-trees.mjs",
+    "check:controls": "node tools/check-controls.mjs",
+    "check:fallbacks": "node tools/check-fallbacks.mjs",
+    "check:geometry": "node tools/check-modern-geometry.mjs",
+    "check:history": "node tools/check-history.mjs",
+    "check:modern": "node tools/check-modern.mjs",
+    "check:music": "node tools/check-music.mjs",
     "check:mobile": "node tools/check-mobile.mjs",
+    "check:mobile-resources": "node tools/check-mobile-resources.mjs",
     "check:mobile-textures": "node tools/check-mobile-textures.mjs",
-    "benchmark": "node tools/benchmark.mjs"
+    "check:mobile-trees": "node tools/check-mobile-trees.mjs",
+    "benchmark": "node tools/benchmark.mjs",
+    "benchmark:runtime": "node tools/benchmark-runtime.mjs"
   },
   "dependencies": {
     "three": "^0.186.1"

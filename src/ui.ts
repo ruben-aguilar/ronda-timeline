@@ -3,6 +3,7 @@ import { ERAS, EVENTS, Era, NOW, formatYear, eraRange, posAt, yearAt } from "./t
 
 export interface TimelineUI {
   setPos(p: number, year: number, era: Era): void;
+  setGrowth(sorted: Float32Array): void;
   setPlaying(on: boolean): void;
   togglePlay(): void;
 }
@@ -10,8 +11,16 @@ export interface TimelineUI {
 const TICKS = [...ERAS.map(era => era.from), NOW];
 const SPEEDS = [0.5, 1, 2, 4];
 
+// The bottom row can be split across the screen. Its empty centre still
+// belongs to the scene. Measure the visible buttons in each group instead.
+export const sceneControls = "#era-card, #clock, .cam-modes, .cam-views, .ui-toggle, #timeline, #move-pad";
+export function controlBounds() {
+  return [...document.querySelectorAll(sceneControls)]
+    .map(el => ({ top: el.id === "era-card" || el.id === "clock", box: el.getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0 && box.height > 0);
+}
+
 export function buildTimelineUI(opts: {
-  years: Float32Array;
   onSeek(p: number): void;
   onPlay(on: boolean): void;
   onSpeed(s: number): void;
@@ -30,6 +39,13 @@ export function buildTimelineUI(opts: {
       <div class="tl-speed" role="group" aria-label="Velocidad">
         ${SPEEDS.map((s) => `<button data-s="${s}" class="${s === 1 ? "on" : ""}">${s}×</button>`).join("")}
       </div>
+      <button type="button" id="timeline-music" aria-label="Música" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="sound-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.2 9.2 0 0 1 0 13"/>
+          <path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+        </svg>
+      </button>
     </div>
     <div class="tl-track">
       <svg class="tl-growth" preserveAspectRatio="none" viewBox="0 0 1000 100" aria-label="Edificios en pie a lo largo del tiempo">
@@ -68,22 +84,23 @@ export function buildTimelineUI(opts: {
 
   // Growth chart: buildings standing at each point of the slider (square-root scale so the
   // small medieval town is still visible next to the modern one).
-  const N = 400;
-  const sorted = opts.years;
-  const total = sorted.length;
-  let j = 0;
-  const pts: string[] = [];
-  for (let i = 0; i <= N; i++) {
-    const y = yearAt(i / N);
-    while (j < total && sorted[j] <= y) j++;
-    const v = Math.sqrt(j / total);
-    pts.push(`${((i / N) * 1000).toFixed(1)},${(100 - v * 92).toFixed(1)}`);
-  }
-  const line = `M${pts.join(" L")}`;
-  const area = `${line} L1000,100 L0,100 Z`;
-  root.querySelector(".tl-area")!.setAttribute("d", area);
-  root.querySelector(".tl-area-future")!.setAttribute("d", area);
-  root.querySelector(".tl-line")!.setAttribute("d", line);
+  const setGrowth = (sorted: Float32Array) => {
+    const N = 400;
+    const total = sorted.length;
+    let j = 0;
+    const pts: string[] = [];
+    for (let i = 0; i <= N; i++) {
+      const y = yearAt(i / N);
+      while (j < total && sorted[j] <= y) j++;
+      const v = Math.sqrt(j / total);
+      pts.push(`${((i / N) * 1000).toFixed(1)},${(100 - v * 92).toFixed(1)}`);
+    }
+    const line = `M${pts.join(" L")}`;
+    const area = `${line} L1000,100 L0,100 Z`;
+    root.querySelector(".tl-area")!.setAttribute("d", area);
+    root.querySelector(".tl-area-future")!.setAttribute("d", area);
+    root.querySelector(".tl-line")!.setAttribute("d", line);
+  };
 
   // Era segments.
   const eraEls = ERAS.map((e) => {
@@ -95,6 +112,7 @@ export function buildTimelineUI(opts: {
     b.style.width = `${(p1 - p0) * 100}%`;
     b.style.setProperty("--c", e.color);
     b.innerHTML = `<span>${t(e.title)}</span>`;
+    b.setAttribute("aria-label", `${t(e.title)} · ${eraRange(e)}`);
     b.dataset.tip = `<b>${t(e.title)}</b><br>${eraRange(e)} · ${e.seconds} s / 1×`;
     b.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -194,6 +212,7 @@ export function buildTimelineUI(opts: {
     tip.classList.remove("show");
     for (const { e, b } of eraEls) {
       b.querySelector("span")!.textContent = t(e.title);
+      b.setAttribute("aria-label", `${t(e.title)} · ${eraRange(e)}`);
       b.dataset.tip = `<b>${t(e.title)}</b><br>${eraRange(e)} · ${e.seconds} s / 1×`;
     }
     eventsEl.querySelectorAll<HTMLButtonElement>("button").forEach((button, i) => {
@@ -208,6 +227,7 @@ export function buildTimelineUI(opts: {
     fitTicks();
   });
   return {
+    setGrowth,
     setPos(p, year, era) {
       thumb.style.left = `${p * 100}%`;
       bubble.textContent = formatYear(year);

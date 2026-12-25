@@ -1,9 +1,17 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { orientedBox, OBB } from "./buildings";
-import { BuildingData, Dem, elevation, Y_OFFSET } from "./data";
+import { BuildingData, Dem, elevation, surfaceHeight, Y_OFFSET } from "./data";
 import { metricUV, texturedMaterial } from "./textures";
+import { almocabar, buildAlmocabar, buildBaths, buildPadreJesus, buildSantaMaria, hipRoof } from "./architecture";
+import { buildCasino, buildOldSocorro, buildSocorro, paveSocorro, socorroSquare } from "./socorro";
+import { terrainSurface } from "./modern-geometry";
+import { buildBullring, buildPortal, bullring } from "./bullring";
+import { buildMarket, buildParador, buildTownHall } from "./parador";
 import { createPuenteNuevo } from "./puente-nuevo";
+import { stoneBridges } from "./bridge-site";
+import { buildStoneBridge } from "./stone-bridges";
+import { yieldToBrowser } from "./scheduling";
 
 // Hand-built models for the main monuments. Where a monument stands on a Catastro footprint,
 // the model uses that footprint (so it sits exactly where the real building is) and the generic
@@ -13,13 +21,14 @@ type Pt = [number, number];
 
 export interface Monuments {
   group: THREE.Group;
+  puenteNuevo: THREE.Group;
   /** True for a Catastro part (by its centroid) that a monument model replaces. */
   exclude(x: number, n: number): boolean;
   update(year: number, mappedWalls?: boolean): void;
 }
 
 /** Collects geometry per material, then merges it into one mesh per material. */
-class Builder {
+export class Builder {
   private parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
   add(geo: THREE.BufferGeometry, mat: THREE.Material, m?: THREE.Matrix4) {
     let g = metricUV(geo);
@@ -78,31 +87,6 @@ function prism(pts: Pt[], y0: number, y1: number): THREE.BufferGeometry {
   return g;
 }
 
-/** Hip roof over an oriented box. Returns world geometry. */
-function hipRoof(b: OBB, y: number, riseFactor = 0.42, over = 0.6): THREE.BufferGeometry {
-  const { cx, cn, ux, un, a, b: bb } = b;
-  const vx = -un;
-  const vn = ux;
-  const A = a + over;
-  const B = bb + over;
-  const rise = bb * riseFactor;
-  const P = (su: number, sv: number, h: number) => new THREE.Vector3(cx + ux * su + vx * sv, y + h, -(cn + un * su + vn * sv));
-  const e1 = P(-A, -B, 0), e2 = P(A, -B, 0), e3 = P(A, B, 0), e4 = P(-A, B, 0);
-  const r1 = P(-(a - bb), 0, rise), r2 = P(a - bb, 0, rise);
-  const tris: THREE.Vector3[][] = [
-    [e1, e2, r2], [e1, r2, r1], [e3, e4, r1], [e3, r1, r2], [e2, e3, r2], [e4, e1, r1],
-  ];
-  const pos: number[] = [];
-  for (const t of tris) {
-    const nrm = new THREE.Vector3().subVectors(t[1], t[0]).cross(new THREE.Vector3().subVectors(t[2], t[0]));
-    const tt = nrm.y < 0 ? [t[0], t[2], t[1]] : t;
-    for (const v of tt) pos.push(v.x, v.y, v.z);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  return g;
-}
-
 /** Gable roof (a prism with a triangular section) centred at the origin, ridge along local X. */
 function gable(len: number, width: number, rise: number): THREE.BufferGeometry {
   const s = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(0, rise)]);
@@ -147,7 +131,9 @@ function timed(group: THREE.Group, base: number, from: number, to: number, end =
   };
 }
 
-export function createMonuments(dem: Dem, data: BuildingData): Monuments {
+export async function createMonuments(dem: Dem, data: BuildingData): Promise<Monuments> {
+  // The monuments use many small extrusions. Yield between sites so network
+  // completions, input and paints can run during scene construction.
   // Target colours (linear) chosen from photos of Ronda: warm sandstone, ochre rammed earth,
   // whitewash, light yellow arena sand.
   const mat = {
@@ -162,11 +148,9 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
     ochre: texturedMaterial("plaster", { albedo: [0.7, 0.52, 0.3] }),
     rose: texturedMaterial("plaster", { albedo: [0.72, 0.46, 0.34] }),
     tiles: texturedMaterial("roof", { albedo: [0.4, 0.2, 0.1], scale: 0.8 }),
-    sand: texturedMaterial("gravel", { albedo: [0.62, 0.44, 0.2], scale: 0.6, normalScale: 0.4 }),
     wood: texturedMaterial("wood", { albedo: [0.2, 0.11, 0.06] }),
     green: texturedMaterial("wood", { albedo: [0.07, 0.16, 0.1] }),
     paving: texturedMaterial("paving", { albedo: [0.56, 0.5, 0.41] }),
-    red: texturedMaterial("wood", { albedo: [0.42, 0.06, 0.04] }),
     dark: new THREE.MeshStandardMaterial({ color: 0x15110e, roughness: 1 }),
     road: texturedMaterial("cobble", { albedo: [0.32, 0.3, 0.27] }),
     iron: new THREE.MeshStandardMaterial({ color: 0x23201d, roughness: 0.6, metalness: 0.4 }),
@@ -216,103 +200,19 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
   };
 
   // ---------------------------------------------------------------- Plaza de toros (1779–1785)
+  await yieldToBrowser();
   {
-    const c: Pt = [-100, 156];
-    exclusionCircles.push([c[0], c[1], 46]);
-    const R = 41;
-    const ARENA = 33;
-    // The arena is level: put the whole ring on a platform at the highest ground under it.
-    let gmin = Infinity;
-    let gmax = -Infinity;
-    for (let r = 0; r <= R; r += 4) {
-      for (let a = 0; a < Math.PI * 2; a += 0.15) {
-        const g = ground(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r);
-        gmin = Math.min(gmin, g);
-        gmax = Math.max(gmax, g);
-      }
-    }
-    const y0 = gmax + 0.2;
+    exclusionCircles.push([bullring.x, bullring.n, bullring.outer + 5]);
     const b = new Builder();
-    const at = (geo: THREE.BufferGeometry) => geo.translate(c[0], y0, -c[1]);
-    // Plinth that fills the slope under the ring.
-    const plinth = y0 - gmin + 3;
-    b.add(at(new THREE.CylinderGeometry(R + 0.4, R + 0.4, plinth, 96, 1, true).translate(0, -plinth / 2, 0)), mat.stone);
-    // Outer wall, whitewashed, with a stone base and cornice.
-    b.add(at(new THREE.CylinderGeometry(R, R, 10, 128, 1, true).translate(0, 5, 0)), mat.white);
-    b.add(at(new THREE.CylinderGeometry(R + 0.25, R + 0.25, 1.2, 128, 1, true).translate(0, 0.6, 0)), mat.stone);
-    b.add(at(new THREE.TorusGeometry(R + 0.2, 0.35, 6, 128).rotateX(Math.PI / 2).translate(0, 10, 0)), mat.stone);
-    // Tile roof sloping down towards the arena.
-    b.add(at(new THREE.LatheGeometry([new THREE.Vector2(R + 0.8, 10.1), new THREE.Vector2(ARENA + 2.6, 7.9)], 128)), mat.tiles);
-    // Stands (tendidos): stone steps rising from the barrier.
-    const steps: THREE.Vector2[] = [];
-    for (let i = 0; i <= 8; i++) {
-      const r = ARENA + 0.6 + i * 0.25;
-      steps.push(new THREE.Vector2(r, 1.4 + i * 0.22), new THREE.Vector2(r + 0.25, 1.4 + i * 0.22));
-    }
-    b.add(at(new THREE.LatheGeometry(steps.reverse(), 96)), mat.darkStone);
-    // Two levels of arcades: 68 Tuscan columns per level carrying 68 round arches.
-    const RA = ARENA + 2.6;
-    const bayW = (2 * Math.PI * RA) / 68;
-    for (const [lo, hi] of [[3.4, 5.6], [5.9, 7.9]]) {
-      const H = hi - lo;
-      const r = bayW / 2 - 0.32;
-      const spring = H - r - 0.3;
-      const bay = new THREE.Shape();
-      bay.moveTo(-bayW / 2, 0);
-      bay.lineTo(-r, 0);
-      bay.lineTo(-r, spring);
-      bay.absarc(0, spring, r, Math.PI, 0, true);
-      bay.lineTo(r, 0);
-      bay.lineTo(bayW / 2, 0);
-      bay.lineTo(bayW / 2, H);
-      bay.lineTo(-bayW / 2, H);
-      bay.closePath();
-      const bayGeo = metricUV(new THREE.ExtrudeGeometry(bay, { depth: 0.45, bevelEnabled: false, curveSegments: 10 }));
-      const arches: THREE.BufferGeometry[] = [];
-      const cols: THREE.BufferGeometry[] = [];
-      for (let i = 0; i < 68; i++) {
-        const a = (i / 68) * Math.PI * 2;
-        const am = a + Math.PI / 68;
-        // Panel faces the centre: rotate local +Z to point inwards.
-        const m4 = new THREE.Matrix4().compose(
-          new THREE.Vector3(Math.cos(am) * RA, lo, Math.sin(am) * RA),
-          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -am - Math.PI / 2),
-          new THREE.Vector3(1, 1, 1),
-        );
-        arches.push(bayGeo.clone().applyMatrix4(m4));
-        cols.push(new THREE.CylinderGeometry(0.2, 0.24, spring, 10).translate(Math.cos(a) * (RA - 0.3), lo + spring / 2, Math.sin(a) * (RA - 0.3)));
-      }
-      b.addRaw(at(mergeGeometries(arches)!), mat.cream);
-      b.add(at(mergeGeometries(cols)!), mat.stone);
-      b.add(at(new THREE.RingGeometry(ARENA + 2.2, R, 128, 1).rotateX(-Math.PI / 2).translate(0, lo - 0.05, 0)), mat.darkStone);
-      // Back wall of the gallery.
-      b.add(at(new THREE.CylinderGeometry(R - 0.6, R - 0.6, H, 128, 1, true).translate(0, lo + H / 2, 0)), mat.white);
-    }
-    // Railing along the upper gallery.
-    b.add(at(new THREE.CylinderGeometry(RA - 0.35, RA - 0.35, 0.9, 128, 1, true).translate(0, 5.9 + 0.45, 0)), mat.cream);
-    // Small windows on the outer facade, two rows.
-    const wins: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2 + 0.03;
-      for (const y of [4.2, 7.3]) {
-        const w = new THREE.BoxGeometry(0.9, 1.3, 0.4);
-        w.rotateY(-a);
-        wins.push(w.translate(Math.cos(a) * (R + 0.05), y, Math.sin(a) * (R + 0.05)));
-      }
-    }
-    b.add(at(mergeGeometries(wins)!), mat.dark);
-    // Red wooden barrier and the sand.
-    b.add(at(new THREE.CylinderGeometry(ARENA, ARENA, 1.5, 128, 1, true).translate(0, 0.75, 0)), mat.red);
-    b.add(at(new THREE.CircleGeometry(ARENA, 128).rotateX(-Math.PI / 2).translate(0, 0.05, 0)), mat.sand);
-    // Main gate in stone, on the east side.
-    const gate = new THREE.Matrix4().makeTranslation(c[0] + R + 0.6, y0, -c[1]);
-    b.add(box(1.6, 12, 11), mat.stone, gate);
-    b.add(box(1.8, 6.5, 4).translate(0.1, 0, 0), mat.dark, gate);
-    b.add(box(2.2, 0.6, 12).translate(0, 12, 0), mat.stone, gate);
+    const gmin = buildBullring(b, mat, ground);
     add(b, gmin - 3, 1779, 1785);
+    const portal = buildPortal(new Builder(), mat, (x, n) => surfaceHeight(dem, x, n) - Y_OFFSET);
+    group.add(portal.group);
+    updaters.push(portal.update);
   }
 
   // ------------------------------------------------- Main mosque (c. 1000–1485) / Santa María
+  await yieldToBrowser();
   {
     const fp = takePart(32, -363, 25);
     const obb = orientedBox(fp);
@@ -350,36 +250,13 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
     }
     add(m, y0, 1000, 1060, 1485);
 
-    // Church: tall stone walls, a big tiled hip roof, the bell tower over the minaret base and a
-    // two-level gallery facing the plaza.
+    // The gallery is a second part of the same church in Catastro.
+    const gallery = orientedBox(takePart(51, -404, 7));
     const ch = new Builder();
-    ch.add(prism(fp, y0, y0 + 17), mat.stone);
-    ch.addRaw(metricUV(hipRoof(obb, y0 + 17, 0.38, 0.8)), mat.tiles);
-    const tower = M(tx + inward[0], y0, -(tn + inward[1]), yawU);
-    ch.add(box(8, 24, 8), mat.stone, tower);
-    ch.add(box(8.6, 0.8, 8.6).translate(0, 24, 0), mat.darkStone, tower);
-    ch.add(box(7, 8, 7).translate(0, 24.8, 0), mat.stone, tower);
-    for (const s of [-1, 1]) {
-      ch.add(box(0.6, 4.6, 2.6).translate(s * 3.3, 26.4, 0), mat.dark, tower);
-      ch.add(box(2.6, 4.6, 0.6).translate(0, 26.4, s * 3.3), mat.dark, tower);
-    }
-    ch.add(new THREE.CylinderGeometry(3.2, 3.6, 3, 8).translate(0, 34.3, 0), mat.stone, tower);
-    ch.add(new THREE.SphereGeometry(3.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 35.8, 0), mat.tiles, tower);
-    ch.add(new THREE.CylinderGeometry(0.15, 0.15, 3, 6).translate(0, 39.8, 0), mat.iron, tower);
-    // Gallery along the long side nearest the plaza.
-    const sideSign = (plaza[0] - obb.cx) * -obb.un + (plaza[1] - obb.cn) * obb.ux > 0 ? 1 : -1;
-    const gx = obb.cx - obb.un * sideSign * (obb.b + 1.6);
-    const gn = obb.cn + obb.ux * sideSign * (obb.b + 1.6);
-    const gal = M(gx, y0, -gn, yawU);
-    const gl = obb.a * 1.1;
-    ch.add(box(gl, 1.2, 3.2).translate(0, 5.5, 0), mat.stone, gal);
-    ch.add(box(gl, 1.2, 3.2).translate(0, 11.5, 0), mat.stone, gal);
-    for (let i = 0; i <= 8; i++) {
-      const x = -gl / 2 + (gl / 8) * i;
-      ch.add(box(0.7, 12.7, 0.7).translate(x, 0, 1.3), mat.stone, gal);
-    }
-    ch.add(box(gl + 1, 0.4, 3.8).translate(0, 12.7, 0), mat.tiles, gal);
-    add(ch, y0, 1485, 1500);
+    const stone = texturedMaterial("sandstone", { albedo: [0.65, 0.54, 0.37], normalScale: 0.32, scale: 0.6 });
+    ch.add(prism(fp, y0, y0 + 17), stone);
+    buildSantaMaria(ch, mat, stone, gallery, y0 + 2);
+    add(ch, y0, 1485, 1500).name = "Santa María la Mayor";
   }
 
   // ------------------------------------------------------------------ Arab baths (13th–14th c.)
@@ -388,23 +265,8 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
     const obb = orientedBox(fp);
     const y0 = minGround(fp) - 1;
     const b = new Builder();
-    b.add(prism(fp, y0, y0 + 5.5), mat.masonry);
-    // Three brick barrel vaults with star-shaped skylights.
-    const rows = 3;
-    for (let i = 0; i < rows; i++) {
-      const sv = -obb.b + ((2 * obb.b) / rows) * (i + 0.5);
-      const x = obb.cx - obb.un * sv;
-      const n = obb.cn + obb.ux * sv;
-      const r = obb.b / rows;
-      const vault = new THREE.CylinderGeometry(r, r, obb.a * 1.8, 18, 1, false, -Math.PI / 2, Math.PI);
-      vault.rotateZ(Math.PI / 2);
-      b.add(vault, mat.brick, M(x, y0 + 5.5, -n, yawOf(obb.ux, obb.un)));
-      for (let k = -2; k <= 2; k++) {
-        const sk = new THREE.CylinderGeometry(0.35, 0.35, 0.3, 8).translate(k * obb.a * 0.35, 5.5 + r - 0.05, 0);
-        b.add(sk, mat.dark, M(x, y0, -n, yawOf(obb.ux, obb.un)));
-      }
-    }
-    add(b, y0, 1280, 1300);
+    buildBaths(b, mat, obb, y0 + 2.68);
+    add(b, y0, 1280, 1300).name = "Baños árabes";
   }
 
   // ------------------------------------------------- Iglesia del Espíritu Santo (1505), fortress-like
@@ -430,125 +292,51 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
     const b = new Builder();
     b.add(prism(fp, y0, y0 + 13), mat.white);
     b.addRaw(metricUV(hipRoof(obb, y0 + 13, 0.4, 0.5)), mat.tiles);
-    const t = M(obb.cx + obb.ux * (obb.a - 3.5), y0, -(obb.cn + obb.un * (obb.a - 3.5)), yawOf(obb.ux, obb.un));
-    b.add(box(7, 21, 7), mat.stone, t);
-    b.add(box(5.6, 5, 5.6).translate(0, 21, 0), mat.stone, t);
-    for (const s of [-1, 1]) b.add(box(0.5, 3.4, 2.2).translate(s * 2.6, 21.8, 0), mat.dark, t);
-    b.add(new THREE.ConeGeometry(4.2, 3.5, 4).rotateY(Math.PI / 4).translate(0, 27.7, 0), mat.tiles, t);
-    add(b, y0, 1500, 1520);
+    buildPadreJesus(b, mat, ground(287.42, -72.02));
+    add(b, y0, 1500, 1520).name = "Padre Jesús";
   }
 
   // ---------------------------------------------------------------------------------- Bridges
-  const bridgeAxis = (c: Pt, deck: number) => {
-    let best = { ang: 0, a: 40, b: 40, span: 1e9 };
-    for (let deg = 0; deg < 180; deg += 3) {
-      const ang = (deg * Math.PI) / 180;
-      const dx = Math.sin(ang);
-      const dn = Math.cos(ang);
-      const reach = (sgn: number) => {
-        for (let s = 2; s < 120; s++) if (elevation(dem, c[0] + dx * s * sgn, c[1] + dn * s * sgn) >= deck) return s;
-        return 999;
-      };
-      const a = reach(1);
-      const b = reach(-1);
-      if (a + b < best.span) best = { ang, a, b, span: a + b };
-    }
-    let bottom = 1e9;
-    for (let s = -best.b; s <= best.a; s++) bottom = Math.min(bottom, elevation(dem, c[0] + Math.sin(best.ang) * s, c[1] + Math.cos(best.ang) * s));
-    return { ...best, bottom };
-  };
-
-  /**
-   * A stone bridge: the profile of the gorge with arches cut into it, extruded across, plus
-   * arch rings, buttresses, a cornice, parapets and the road.
-   */
-  const bridge = (
-    c: Pt,
-    deck: number,
-    width: number,
-    arches: Array<[number, number, number]>,
-    opts: { buttress?: boolean; window?: boolean; material?: THREE.Material } = {},
-  ) => {
-    const ax = bridgeAxis(c, deck);
-    const L0 = -ax.b - 4;
-    const L1 = ax.a + 4;
-    const yd = deck - Y_OFFSET;
-    const groundAt = (s: number) => Math.min(elevation(dem, c[0] + Math.sin(ax.ang) * s, c[1] + Math.cos(ax.ang) * s), deck - 1) - Y_OFFSET - 4;
-    const h = deck - ax.bottom;
-    const notches = arches
-      .map(([fc, w0, fy]) => {
-        const cx = (L0 + L1) / 2 + fc * (L1 - L0);
-        const w = w0;
-        const sp = ax.bottom - Y_OFFSET + fy * h;
-        const spring = Math.max(sp, groundAt(cx - w / 2) + 3, groundAt(cx + w / 2) + 3);
-        return { cx, w, spring };
-      })
-      .filter((a) => a.spring + a.w / 2 < yd - 4)
-      .sort((a, b) => b.cx - a.cx);
-    const shape = new THREE.Shape();
-    shape.moveTo(L0, yd);
-    shape.lineTo(L1, yd);
-    let s = L1;
-    for (const a of notches) {
-      for (; s > a.cx + a.w / 2; s -= 2) shape.lineTo(s, groundAt(s));
-      s = a.cx + a.w / 2;
-      shape.lineTo(s, groundAt(s));
-      shape.lineTo(s, a.spring);
-      shape.absarc(a.cx, a.spring, a.w / 2, 0, Math.PI, false);
-      s = a.cx - a.w / 2;
-      shape.lineTo(s, groundAt(s));
-      s -= 2;
-    }
-    for (; s >= L0; s -= 2) shape.lineTo(s, groundAt(s));
-    shape.closePath();
-    const b = new Builder();
-    // Local frame: X along the bridge, Y up, Z across. Placed with yaw so X follows the axis.
-    const frame = M(c[0], 0, -c[1], Math.PI / 2 - ax.ang);
-    const body = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 24 });
-    body.translate(0, 0, -width / 2);
-    b.add(body, opts.material ?? mat.stone, frame);
-    for (const side of [-1, 1]) {
-      const z = side * (width / 2 + 0.25);
-      for (const a of notches) {
-        // Voussoir ring around each arch.
-        const ring = new THREE.TorusGeometry(a.w / 2 + 0.7, 0.75, 6, 32, Math.PI);
-        b.add(ring.translate(a.cx, a.spring, z), mat.darkStone, frame);
-        if (opts.buttress) {
-          for (const e of [-1, 1]) {
-            const px = a.cx + e * (a.w / 2 + 2.5);
-            const y0 = groundAt(px) - 2;
-            b.add(new THREE.BoxGeometry(3.2, yd - 2 - y0, 1.6).translate(px, (yd - 2 + y0) / 2, side * (width / 2 + 0.6)), mat.darkStone, frame);
-          }
-        }
-        if (opts.window) {
-          // The chamber above the central arch (the old prison): a window on each face.
-          const wy = a.spring + a.w / 2 + 7;
-          if (wy < yd - 5) b.add(new THREE.BoxGeometry(2.4, 3.2, 0.6).translate(a.cx, wy, side * (width / 2 + 0.05)), mat.dark, frame);
-        }
-      }
-      // Cornice and parapet.
-      b.add(new THREE.BoxGeometry(L1 - L0 + 2, 0.9, 1.2).translate((L0 + L1) / 2, yd - 1.6, side * (width / 2 + 0.3)), mat.darkStone, frame);
-      b.add(new THREE.BoxGeometry(L1 - L0, 1.2, 0.6).translate((L0 + L1) / 2, yd + 0.6, side * (width / 2 - 0.3)), mat.stone, frame);
-    }
-    b.add(new THREE.BoxGeometry(L1 - L0, 0.2, width - 1.2).translate((L0 + L1) / 2, yd + 0.1, 0), mat.road, frame);
-    return { builder: b, bottom: ax.bottom - Y_OFFSET - 4 };
-  };
-
+  await yieldToBrowser();
+  const puenteNuevo = createPuenteNuevo();
   {
-    const nuevo = timed(createPuenteNuevo(), 621 - Y_OFFSET, 1759, 1793);
+    const nuevo = timed(puenteNuevo, 621 - Y_OFFSET, 1759, 1793);
     group.add(nuevo.pivot);
     updaters.push(nuevo.update);
-    const first = bridge([6, -26], 714, 9, [[0, 34, 0.75]]);
-    add(first.builder, first.bottom, 1735, 1740, 1741);
-    const viejo = bridge([239, -134], 683, 7, [[0, 10, 0.5]]);
-    add(viejo.builder, viejo.bottom, 1614, 1616);
-    const arabe = bridge([266, -174], 662, 5, [[0, 6, 0.3]], { material: mat.masonry });
-    add(arabe.builder, arabe.bottom, 1290, 1300);
+    for (const site of stoneBridges) {
+      const b = new Builder();
+      const base = buildStoneBridge(b, mat, site, dem);
+      add(b, base, site.from, site.open, site.end).name = site.name;
+    }
+  }
+
+  // ------------------------------------------------------ Plaza de España and the cliff terrace
+  if (dem.gorge) {
+    // Only replace the ten hotel parts on this site. Without the optional
+    // terrain correction keep the ordinary ground-following buildings.
+    data.parts.forEach(([year, , , , use], i) => {
+      if (year !== 1994 || use !== "4") return;
+      const [x, n] = footprints[i].c;
+      if (x > -108 && x < -26 && n > -28 && n < 33) excluded.add(key(x, n));
+    });
+    const plaza = ground(-47, 14), terrace = ground(-80, -32);
+    await yieldToBrowser();
+    const hall = new Builder();
+    buildTownHall(hall, mat, plaza);
+    add(hall, plaza, 1956, 1956).name = "Antiguo Ayuntamiento";
+    const market = new Builder();
+    buildMarket(market, mat, plaza);
+    add(market, plaza, 1956, 1956, 1974).name = "Mercado de abastos";
+    await yieldToBrowser();
+    const hotel = new Builder();
+    buildParador(hotel, mat, terrace, ground);
+    add(hotel, terrace, 1994, 1994).name = "Parador de Ronda";
   }
 
   // ------------------------------------------------------------- City walls and Almocábar gate
+  await yieldToBrowser();
   {
-    const MEDINA: Pt[] = [[-20, -45], [-80, -60], [-130, -130], [-150, -230], [-140, -330], [-100, -430], [-50, -520], [10, -620], [70, -700], [160, -725], [210, -660], [205, -520], [175, -400], [165, -280], [180, -165], [110, -100], [50, -55]];
+    const MEDINA: Pt[] = [[-20, -45], [-80, -60], [-130, -130], [-150, -230], [-140, -330], [-100, -430], [-50, -520], [10, -620], [70, -700], [107, -707.2], [122, -706], [160, -703], [210, -660], [205, -520], [175, -400], [165, -280], [180, -165], [110, -100], [50, -55]];
     const b = new Builder();
     let base = 1e9;
     for (let i = 0; i < MEDINA.length; i++) {
@@ -556,6 +344,7 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
       const [x1, n1] = MEDINA[(i + 1) % MEDINA.length];
       // The schematic medieval wall must not place a tower in the gorge beside Puente Nuevo.
       if (n0 > -180 || n1 > -180) continue;
+      if (x0 === 107 && x1 === 122) continue; // Filled separately until the gate is built.
       const len = Math.hypot(x1 - x0, n1 - n0);
       const steps = Math.max(1, Math.ceil(len / 12));
       for (let k = 0; k < steps; k++) {
@@ -572,7 +361,7 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
         for (const mg of merlons(segLen, 0.8)) b.add(mg.translate(0, 10.5, 0.8), mat.tapial, m);
       }
       const tg = ground(x0, n0);
-      if (Math.abs(tg - ground(x1, n1)) < 25) {
+      if (x0 !== 122 && Math.abs(tg - ground(x1, n1)) < 25) {
         const m = M(x0, tg - 2, -n0, yawOf(x1 - x0, n1 - n0));
         b.add(box(7, 16, 7), mat.tapial, m);
         for (const mg of merlons(7, 7.4, 1.1, 0.9)) b.add(mg.translate(0, 16, 0), mat.tapial, m);
@@ -581,28 +370,14 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
     schematicWall = add(b, base - 2, 880, 950);
     schematicWall.name = "Schematic medieval enclosure";
 
-    // Almocábar gate: a horseshoe arch between two towers, on the south wall.
-    const g = new Builder();
-    const gx = 114;
-    const gn = -712;
-    const gy = ground(gx, gn) - 1;
-    const gm = M(gx, gy, -gn, yawOf(90, -25));
-    g.add(box(9, 12, 5), mat.masonry, gm);
-    for (const s of [-1, 1]) {
-      g.add(box(6, 15, 7).translate(s * 7, 0, 0.5), mat.masonry, gm);
-      for (const mg of merlons(6, 7.4, 1.1, 0.9)) g.add(mg.translate(s * 7, 15, 0.5), mat.masonry, gm);
-    }
-    for (const z of [-2.75, 2.75]) g.add(new THREE.TorusGeometry(2.75, 0.45, 6, 24, Math.PI + 1.1).rotateZ(-0.55).translate(0, 4, z), mat.stone, gm);
-    const arch = new THREE.Shape();
-    arch.moveTo(-2, 0);
-    arch.lineTo(-2, 4);
-    arch.absarc(0, 4, 2.4, Math.PI + 0.55, -0.55, true);
-    arch.lineTo(2, 0);
-    arch.closePath();
-    const opening = new THREE.ExtrudeGeometry(arch, { depth: 5.4, bevelEnabled: false });
-    opening.translate(0, 0, -2.7);
-    g.add(opening, mat.dark, gm);
-    add(g, gy, 1250, 1270);
+    const { x, n, yaw } = almocabar;
+    const gy = ground(x, n) - 1.5;
+    const early = new Builder();
+    early.add(box(16, 10.5, 2.4), mat.tapial, M(x, gy, -n, yaw));
+    add(early, gy, 880, 950, 1250);
+    const gate = new Builder();
+    buildAlmocabar(gate, mat, gy);
+    add(gate, gy, 1250, 1270).name = "Puerta de Almocábar";
   }
 
   // ------------------------------------------------------------- Shared facade details
@@ -708,6 +483,7 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
   };
 
   // -------------------------------------------------- Palacio de Mondragón (14th c., rebuilt 16th)
+  await yieldToBrowser();
   {
     const fp = takePart(-80, -366, 10);
     const o = orientedBox(fp);
@@ -803,6 +579,7 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
   }
 
   // ------------------------------------------------------------- Railway station (1891)
+  await yieldToBrowser();
   {
     const fp = takePart(395, 912, 6);
     const o = orientedBox(fp);
@@ -829,118 +606,69 @@ export function createMonuments(dem: Dem, data: BuildingData): Monuments {
     add(b, y0, 1890, 1891);
   }
 
-  // ------------------------- Plaza del Socorro and its church (old church to 1936, new one 1956)
+  // ------------------------------------------------------------------------- Plaza del Socorro
+  await yieldToBrowser();
   {
-    // The square: paving that follows the ground, and a fountain with Hercules and two lions.
-    const pc: Pt = [19, 233];
-    const R = 17;
-    const pos: number[] = [];
-    const ring = (r: number, a: number): [number, number, number] => {
-      const x = pc[0] + Math.cos(a) * r;
-      const n = pc[1] + Math.sin(a) * r;
-      return [x, ground(x, n) + 0.14, -n];
-    };
-    for (let i = 0; i < 6; i++) {
-      for (let k = 0; k < 64; k++) {
-        const a0 = (k / 64) * Math.PI * 2;
-        const a1 = ((k + 1) / 64) * Math.PI * 2;
-        const r0 = (R * i) / 6;
-        const r1 = (R * (i + 1)) / 6;
-        pos.push(...ring(r0, a0), ...ring(r1, a1), ...ring(r1, a0), ...ring(r0, a0), ...ring(r0, a1), ...ring(r1, a1));
-      }
-    }
-    const pave = new THREE.BufferGeometry();
-    pave.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    const p = new Builder();
-    p.add(pave, mat.paving);
-    const fy = ground(...pc);
-    const fm = M(pc[0], fy, -pc[1]);
-    p.add(new THREE.CylinderGeometry(3.2, 3.4, 0.7, 32).translate(0, 0.35, 0), mat.stone, fm);
-    p.add(new THREE.CircleGeometry(2.9, 32).rotateX(-Math.PI / 2).translate(0, 0.6, 0), mat.iron, fm);
-    p.add(box(1.4, 2.6, 1.4), mat.stone, fm);
-    p.add(new THREE.CylinderGeometry(0.35, 0.45, 2.2, 10).translate(0, 3.7, 0), mat.darkStone, fm);
-    p.add(new THREE.SphereGeometry(0.4, 10, 8).translate(0, 5, 0), mat.darkStone, fm);
-    for (const s of [-1, 1]) p.add(box(0.7, 0.9, 1.4).translate(s * 1.1, 2.6, 0), mat.darkStone, fm);
-    add(p, fy - 1, 1850, 1851);
-
+    const square = new Builder();
+    const grid = dem.gorge ?? dem;
+    const level = (x: number, n: number) => surfaceHeight(dem, x, n) - Y_OFFSET;
+    updaters.push(paveSocorro(square, terrainSurface(socorroSquare, level, grid.cell, grid.size, 0.086)));
+    const paving = add(square, minGround(socorroSquare), 1850, 1851);
+    paving.name = "Plaza del Socorro";
+    paving.traverse(part => { part.castShadow = false; });
     const fp = takePart(48, 247, 6);
-    const o = orientedBox(fp);
-    const y0 = minGround(fp) - 1.5;
-    const f = faceTowards(o, pc);
-
-    // The 17th-century church, burnt in 1936.
+    const base = ground(34.7, 237.4);
     const old = new Builder();
-    const oTop = maxGround(fp) + 12;
-    old.add(prism(fp, y0, oTop), mat.white);
-    old.addRaw(metricUV(hipRoof(o, oTop, 0.38, 0.6)), mat.tiles);
-    portal(old, f, 0, 2.4, 3.8);
-    old.add(box(5, 5, 1).translate(0, oTop, -0.5), mat.white, f.m);
-    old.add(box(1.4, 2.4, 1.2).translate(0, oTop + 1.8, -0.5), mat.dark, f.m);
-    add(old, y0, 1652, 1660, 1936);
-
-    // The new church of 1956: neo-Baroque, two towers on the square and a tiled dome.
-    const yTop = maxGround(fp) + 16;
-    const nw = new Builder();
-    nw.add(prism(fp, y0, yTop), mat.white);
-    nw.addRaw(metricUV(hipRoof(o, yTop, 0.3, 0.6)), mat.tiles);
-    const pm = portal(nw, f, 0, 3.2, 5.2);
-    const oculus = pm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 10.5, 0));
-    nw.add(new THREE.TorusGeometry(1.4, 0.3, 6, 24).translate(0, 0, 0.15), mat.stone, oculus);
-    nw.add(new THREE.CircleGeometry(1.3, 24).translate(0, 0, 0.08), mat.dark, oculus);
-    nw.add(box(2 * f.half - 9, 3, 0.8).translate(0, yTop, -0.2), mat.white, f.m);
-    nw.add(gable(0.8, 2 * f.half - 9, 2.4).rotateY(-Math.PI / 2).translate(0, yTop + 3, -0.2), mat.white, f.m);
-    nw.add(box(2 * f.half - 8.6, 0.4, 1.1).translate(0, yTop - 0.2, -0.2), mat.stone, f.m);
-    for (const s of [-1, 1]) {
-      const tm = onFace(f, s * (f.half - 2.6), 0, 2.4);
-      const h = yTop + 5;
-      nw.add(box(5.2, h - y0, 5.2).translate(0, y0, 0), mat.white, tm);
-      nw.add(box(5.8, 0.5, 5.8).translate(0, h, 0), mat.stone, tm);
-      nw.add(box(4.4, 4.6, 4.4).translate(0, h + 0.5, 0), mat.white, tm);
-      fourSides(nw, tm, 2.1, h + 1.2, 1.6, 3);
-      nw.add(box(4.8, 0.4, 4.8).translate(0, h + 5.1, 0), mat.stone, tm);
-      nw.add(new THREE.SphereGeometry(2.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, h + 5.5, 0), mat.tiles, tm);
-      nw.add(new THREE.CylinderGeometry(0.08, 0.08, 2, 6).translate(0, h + 8.6, 0), mat.iron, tm);
-    }
-    // Dome over the crossing, towards the back of the church.
-    const back: Pt = [2 * o.cx - f.at[0], 2 * o.cn - f.at[1]];
-    const dc: Pt = [o.cx + (back[0] - o.cx) * 0.35, o.cn + (back[1] - o.cn) * 0.35];
-    const dm = M(dc[0], yTop, -dc[1]);
-    nw.add(new THREE.CylinderGeometry(5.4, 5.4, 5, 24).translate(0, 2.5, 0), mat.white, dm);
-    for (let i = 0; i < 8; i++) nw.add(box(1, 2, 0.4).translate(0, 1.4, 5.3).applyMatrix4(new THREE.Matrix4().makeRotationY((i / 8) * Math.PI * 2)), mat.dark, dm);
-    nw.add(new THREE.SphereGeometry(5.6, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 5, 0), mat.tiles, dm);
-    nw.add(new THREE.CylinderGeometry(1, 1, 2, 8).translate(0, 11.4, 0), mat.white, dm);
-    nw.add(new THREE.ConeGeometry(1.2, 1.4, 8).translate(0, 13.1, 0), mat.tiles, dm);
-    add(nw, y0, 1950, 1956);
+    buildOldSocorro(old, mat, base);
+    add(old, base - 2, 1706, 1709, 1936).name = "Antigua iglesia del Socorro";
+    const casino = new Builder();
+    buildCasino(casino, mat, ground(0.3, 268.95));
+    add(casino, ground(0.3, 268.95), 1918, 1918).name = "Círculo de Artistas";
+    await yieldToBrowser();
+    const rebuilt = new Builder();
+    rebuilt.add(prism(fp, minGround(fp) - 1.5, base + 11.1), mat.white);
+    buildSocorro(rebuilt, mat, base);
+    add(rebuilt, base - 2, 1950, 1956).name = "Iglesia del Socorro";
   }
 
   // ------------------------------------------------------------------------- Alcazaba (to 1812)
   {
-    const [ax, an] = [70, -600];
-    const ag = ground(ax, an);
+    // Approximate enclosure on the crest. The west flank falls almost
+    // 30 m over the old rectangular footprint. Follow the ridge instead.
+    const crest: Pt[] = [[54, -575], [110, -575], [113, -600], [100, -621], [76, -619], [61, -602]];
     const b = new Builder();
-    const W = 70;
-    const D = 50;
-    const m0 = M(ax, ag - 3, -an);
-    for (const [x, n, w, d] of [[0, D / 2, W, 3], [0, -D / 2, W, 3], [W / 2, 0, 3, D], [-W / 2, 0, 3, D]] as const) {
-      b.add(box(w, 16, d).translate(x, 0, -n), mat.tapial, m0);
-      const len = Math.max(w, d);
-      const along = w > d;
-      for (const mg of merlons(len, 0.9)) {
-        if (!along) mg.rotateY(Math.PI / 2);
-        b.add(mg.translate(x, 16, -n), mat.tapial, m0);
+    const top = ground(70, -600) + 12;
+    let foot = top;
+    for (const [x, n] of crest) {
+      for (const dx of [-5, 0, 5]) for (const dn of [-5, 0, 5]) {
+        foot = Math.min(foot, ground(x + dx, n + dn) - 2);
       }
     }
-    for (const [sx, sn] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      b.add(box(9, 22, 9).translate((sx * W) / 2, 0, -(sn * D) / 2), mat.tapial, m0);
-      for (const mg of merlons(9, 9.4, 1.1, 1)) b.add(mg.translate((sx * W) / 2, 22, -(sn * D) / 2), mat.tapial, m0);
+    const tower = (x: number, n: number, width: number, extra: number, yaw: number) => {
+      const height = top + extra - foot;
+      const m = M(x, foot, -n, yaw);
+      b.add(box(width, height, width), mat.tapial, m);
+      for (const side of [-1, 1]) {
+        const offset = side * (width - 0.82) / 2;
+        for (const mg of merlons(width, 0.82)) b.add(mg.translate(0, height, offset), mat.tapial, m);
+        for (const mg of merlons(width - 2, 0.82)) b.add(mg.rotateY(Math.PI / 2).translate(offset, height, 0), mat.tapial, m);
+      }
+    };
+    for (let i = 0; i < crest.length; i++) {
+      const [x, n] = crest[i], [nextX, nextN] = crest[(i + 1) % crest.length];
+      const length = Math.hypot(nextX - x, nextN - n);
+      const yaw = yawOf(nextX - x, nextN - n);
+      const m = M((x + nextX) / 2, foot, -(n + nextN) / 2, yaw);
+      b.add(box(length, top - foot, 2.7), mat.tapial, m);
+      for (const mg of merlons(length - 6, 0.86)) b.add(mg.translate(0, top - foot, 0.91), mat.tapial, m);
+      tower(x, n, 7.4, i % 2 === 0 ? 4 : 3, yaw);
     }
-    b.add(box(15, 30, 15).translate(-12, 0, -4), mat.tapial, m0);
-    for (const mg of merlons(15, 15.4, 1.2, 1)) b.add(mg.translate(-12, 30, -4), mat.tapial, m0);
-    add(b, ag - 4, 950, 1050, 1812);
+    tower(81, -591, 14, 11, 0);
+    add(b, foot, 950, 1050, 1812).name = "Alcazaba";
   }
 
   return {
-    group,
+    group, puenteNuevo,
     exclude(x, n) {
       if (excluded.has(key(x, n))) return true;
       for (const [cx, cn, r] of exclusionCircles) if (Math.hypot(x - cx, n - cn) < r) return true;

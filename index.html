@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232a221b'/%3E%3Ctext x='7' y='25' font-size='26' fill='%23f1c27d'%3ER%3C/text%3E%3C/svg%3E" />
     <title>Ronda a través del tiempo</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="app"></div>
+    <div id="move-pad" role="group" aria-label="Arrastra para moverte. Arrastra la vista para mirar." hidden>
+      <span></span>
+    </div>
     <div id="graphics-status" role="status" hidden>
       <p>Restaurando la vista 3D…</p>
       <button type="button" id="graphics-retry">Recargar</button>
@@ -61,7 +61,7 @@
 
     <div id="clock">
       <div id="year"></div>
-      <div id="count"></div>
+      <div id="count" title="Piezas del Catastro. Una parcela puede tener varias. Se excluyen los modelos específicos."></div>
       <label id="language-control" for="language-select">
         <span>Idioma</span>
         <select id="language-select" aria-label="Idioma">
@@ -87,21 +87,26 @@
         <h2>Ronda a través del tiempo</h2>
         <p>Un recorrido por la historia de Ronda, desde la prehistoria hasta hoy. Antes de 1956 la ciudad es una reconstrucción: las fechas de los edificios son estimaciones por barrios y monumentos fechados.</p>
         <h3>Controles</h3>
-        <p>Espacio: reproducir o pausar · ← →: mover el tiempo · Doble clic: volar a un punto · Modos de cámara a la derecha.</p>
+        <p>Pulsa la barra espaciadora para reproducir o pausar. Usa las flechas ← y → para cambiar la fecha. Haz doble clic para volar a un punto.</p>
+        <p>En Órbita, arrastra para girar y separa dos dedos para acercarte. En Paseo o Vuelo, mueve el mando con un dedo y arrastra la vista con otro. Elige Cine para activar el recorrido automático.</p>
         <h3>Fuentes</h3>
         <ul>
-          <li>Modelo del terreno MDT05 y ortofotos PNOA: © Instituto Geográfico Nacional (CC BY 4.0).</li>
+          <li>Modelo del terreno MDT05, franjas de altitud del MDT02 (2.ª cobertura), entorno de la Serranía MDT25 y ortofotos PNOA: © Instituto Geográfico Nacional (CC BY 4.0).</li>
+          <li>Desde 2025, las vistas cercanas de la ciudad usan ortofotos PNOA del IGN de mayo de 2025 a 15 cm por píxel. Las imágenes de conjunto pueden ser anteriores.</li>
           <li>Detalle de la entrada noreste (A-367): vuelo de julio de 2022, resolución de origen 25 cm; <a href="https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad" target="_blank" rel="noopener">PNOA máxima actualidad</a>. Nombres de vías: © colaboradores de OpenStreetMap.</li>
           <li>Estación y vías: ortofoto IGN de julio de 2022 (25 cm); trazados y andenes de © colaboradores de <a href="https://www.openstreetmap.org/#map=17/36.749/-5.160" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL). Carriles y traviesas con dimensiones aproximadas; detalle del trazado moderno desde 2022.</li>
           <li>Vuelo Americano 1956–57 y Vuelo Interministerial 1973–86: IGN, PNOA histórico.</li>
-          <li>Edificios: Dirección General del Catastro (INSPIRE).</li>
+          <li>Edificios de la Dirección General del Catastro (INSPIRE). El contador suma las piezas genéricas de los edificios. Una parcela puede tener varias piezas. Los monumentos y otros modelos específicos quedan fuera del recuento.</li>
+          <li>La terraza del Parador se ha reconstruido a partir de fotografías aéreas. El Ayuntamiento y el mercado aparecen en la vista de 1956 por la fecha del vuelo. Las alturas y la disposición del jardín son aproximadas.</li>
           <li>Ronda actual (desde 2022): piscinas, pistas, vallas y tramos conservados de muralla según © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL). Cubiertas con fotografía aérea IGN. Alturas y pequeños elementos aproximados; no es un levantamiento arquitectónico.</li>
           <li>Situación de monumentos, Alameda y paseos: © colaboradores de OpenStreetMap.</li>
           <li>Texturas de piedra, tapial, revoco, tejas, roca, arena, empedrado y grava: Poly Haven (CC0).</li>
+          <li>Corteza de los árboles. «Bark Platanus», Dimitrios Savva, Poly Haven (CC0).</li>
           <li>Cielo fotográfico «Kloofendal 48d Partly Cloudy (Pure Sky)»: Greg Zaal y Jarod Guest, <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a> (CC0).</li>
           <li>Imágenes de la galería: Wikimedia Commons; autor y licencia en cada imagen.</li>
           <li>Puente Nuevo: modelo aproximado; textura fotográfica real «<a href="https://commons.wikimedia.org/wiki/File:Ronda_-_Puente_Nuevo_tall.jpg" target="_blank" rel="noopener">Ronda - Puente Nuevo tall</a>», Joe Mabel, 1996 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>). Fotografía original con encuadre y perspectiva adaptados al modelo; reutilizada en ambas caras y en las superficies de piedra. La textura adaptada se distribuye bajo la misma licencia.</li>
-          <li>Entorno del Tajo: ortofoto IGN de julio de 2022 (25 cm); cauce del Guadalevín y Camino del Albacar de © colaboradores de OpenStreetMap. Anchuras y alturas de detalle aproximadas sobre MDT05; terreno junto a las pilas reconstruido a partir de fotografías.</li>
+          <li>Roca del Tajo. Texturas de color y relieve adaptadas de «<a href="https://commons.wikimedia.org/wiki/File:Panorama_of_Ronda.jpg" target="_blank" rel="noopener">Panorama of Ronda</a>», Tesla Delacroix, 2019. Original y adaptaciones bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
+          <li>Entorno del Tajo: ortofoto IGN de julio de 2022 (25 cm); cauce del Guadalevín y Camino del Albacar de © colaboradores de OpenStreetMap. Las anchuras y las alturas son aproximadas. El modelo adapta las laderas a las cotas de 600 y 700 m. El cauce y el terreno junto a los arcos son una reconstrucción.</li>
         </ul>
       </div>
     </div>

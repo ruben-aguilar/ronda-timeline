@@ -1,11 +1,13 @@
+import { cloneTexture, datedTexture } from "./images";
 import * as THREE from "three";
+import { constrainedDevice } from "./device";
 
 // Photographic PBR textures from Poly Haven (CC0), exported by scripts/export_pbr.py:
 // colour (diff), OpenGL normal map (nor) and ambient occlusion / roughness / metalness (arm).
 // Geometry UVs are in metres; each set says how many metres one tile covers.
 
 export type PbrKey =
-  | "sandstone" | "blocks" | "rubble" | "tapial" | "plaster" | "roof" | "arena" | "cliff" | "cobble" | "gravel"
+  | "sandstone" | "blocks" | "rubble" | "tapial" | "plaster" | "roof" | "arena" | "cobble" | "gravel"
   | "ashlar" | "brick" | "wood" | "paving" | "masonry";
 
 const METRES: Record<PbrKey, number> = {
@@ -16,7 +18,6 @@ const METRES: Record<PbrKey, number> = {
   plaster: 4,
   roof: 3,
   arena: 6,
-  cliff: 24,
   cobble: 3,
   gravel: 3,
   ashlar: 3.5,
@@ -35,7 +36,6 @@ const MEAN: Record<PbrKey, [number, number, number]> = {
   plaster: [0.433, 0.395, 0.334],
   roof: [0.296, 0.193, 0.096],
   arena: [0.252, 0.176, 0.115],
-  cliff: [0.213, 0.093, 0.034],
   cobble: [0.281, 0.231, 0.15],
   gravel: [0.382, 0.256, 0.146],
   ashlar: [0.3, 0.246, 0.148],
@@ -52,16 +52,39 @@ export interface PbrSet {
   metres: number;
 }
 
-const loader = new THREE.TextureLoader();
 const cache = new Map<PbrKey, PbrSet>();
+
+let bark: THREE.MeshStandardMaterial | undefined;
+
+/** One tile of plane tree bark, shared by all the planted rows. */
+export function treeBark() {
+  if (bark) return bark;
+  const map = datedTexture("textures/bark-diff.webp", 1780, [94, 80, 69]);
+  const normalMap = datedTexture("textures/bark-nor_gl.webp", 1780, [128, 128, 255]);
+  for (const texture of [map, normalMap]) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.setScalar(1 / 1.5);
+    texture.anisotropy = 4;
+  }
+  map.colorSpace = THREE.SRGBColorSpace;
+  bark = new THREE.MeshStandardMaterial({ map, normalMap, color: new THREE.Color(1.45, 1.52, 1.42) });
+  return bark;
+}
 
 export function pbr(key: PbrKey): PbrSet {
   let s = cache.get(key);
   if (!s) {
     const load = (part: string, srgb: boolean) => {
-      const t = loader.load(`textures/pbr/${key}_${part}.webp`);
+      const folder = constrainedDevice ? "mobile/pbr" : "pbr";
+      const path = `textures/${folder}/${key}_${part}.webp`;
+      // Prefetch house materials near the end of prehistory. More complex
+      // monument materials can wait until the timeline approaches the town.
+      const from = key === "plaster" || key === "masonry" || key === "roof" ? -5000 : 400;
+      const rgb = part === "nor" ? [128, 128, 255] : part === "arm" ? [255, 235, 0]
+        : new THREE.Color(...MEAN[key]).convertLinearToSRGB().toArray().map(c => c * 255);
+      const t = datedTexture(path, from, rgb);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.anisotropy = 8;
+      t.anisotropy = constrainedDevice ? (srgb ? 4 : 2) : 8;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
       return t;
     };
@@ -93,7 +116,7 @@ export function texturedMaterial(
   const s = pbr(key);
   const rep = 1 / (s.metres * (opts.scale ?? 1));
   const tex = (t: THREE.Texture) => {
-    const c = t.clone();
+    const c = cloneTexture(t);
     c.repeat.set(rep, rep);
     c.needsUpdate = true;
     return c;

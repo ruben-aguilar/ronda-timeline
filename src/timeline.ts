@@ -268,7 +268,7 @@ export const ERAS: Era[] = [
     "title": "Puentes y toros",
     "subtitle": "Dos obras que cambian Ronda",
     "text": "El primer puente sobre la parte alta del Tajo se derrumba en 1741. El nuevo proyecto llega en 1751; las obras del Puente Nuevo comienzan en 1759 y terminan en 1793. Mientras tanto, la plaza de toros se inaugura el 19 de mayo de 1785.",
-    "detail": "La plaza comenzó a levantarse de forma definitiva en 1779. Su archivo documenta funciones antes de terminarla y dificultades durante las obras. El edificio que vemos es el resultado de un proceso, no de un solo día.",
+    "detail": "La construcción de la plaza actual comenzó en 1779. En 1788, tres años después de la inauguración, Juan de Lamas terminó la portada de piedra. Miraba hacia el Puente Nuevo. En 1923 la trasladaron a la calle Virgen de la Paz.",
     "look": "Sigue cómo el puente une las dos mesetas: cambia la forma de cruzar y recorrer la ciudad.",
     "note": "1751 corresponde al proyecto y 1759 al inicio de las obras según la Universidad de Sevilla. Aldehuela concluyó un trabajo en el que intervinieron varios maestros.",
     "sources": [
@@ -279,6 +279,10 @@ export const ERAS: Era[] = [
       {
         "title": "Archivo RMR · Construcción de la plaza",
         "url": "https://www.rmcr.org/2020/05/15/la-aventura-de-construir-una-plaza-de-toros/"
+      },
+      {
+        "title": "Archivo RMR · Traslado de la portada",
+        "url": "https://www.rmcr.org/2020/04/17/portada-de-la-plaza-de-toros-de-la-real-maestranza-de-ronda/"
       }
     ]
   },
@@ -386,11 +390,11 @@ export const ERAS: Era[] = [
     "color": "#2f8fb0",
     "seconds": 22,
     "title": "Ronda hoy",
-    "subtitle": "33.708 habitantes · dato de 2025",
+    "subtitle": "33.708 habitantes en 2025",
     "text": "Ronda es una ciudad habitada, además de un paisaje monumental. El IECA registra 33.708 habitantes en el municipio en 2025. En 2019, el Tajo fue declarado Monumento Natural: su valor reúne la garganta del Guadalevín, el puente y la vida que albergan los cortados.",
     "detail": "En las paredes del Tajo habitan aves como el cernícalo primilla y la chova. La protección del paisaje incluye valores naturales y culturales.",
     "look": "Prueba una vista desde el río y otra desde la ciudad: el mismo puente cuenta dos paisajes distintos.",
-    "note": "La fecha del deslizador no es la fecha de todas las imágenes. Los detalles aéreos del Tajo, la estación y el noreste son de julio de 2022. Los edificios 3D y sus fechas siguen siendo una aproximación.",
+    "note": "Las fotos aéreas de julio de 2022 muestran el Tajo, la estación y el noreste. Desde 2025, las vistas cercanas también usan el vuelo de mayo de 2025. Los edificios 3D y sus fechas son aproximados.",
     "sources": [
       {
         "title": "IECA · Ronda, población de 2025",

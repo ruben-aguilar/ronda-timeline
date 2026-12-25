@@ -2,15 +2,16 @@ import { t as translate, onLanguageChange } from "./i18n";
 import * as THREE from "three";
 import { CSS2DObject } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { Dem, elevation, Y_OFFSET } from "./data";
+import crossings from "./crossings.json";
 
 // Positions are local metres (x east, n north), converted from OpenStreetMap coordinates.
 export const PLACES = {
   puenteNuevo: [6, -26],
-  puenteViejo: [239, -134],
-  puenteArabe: [266, -174],
+  puenteViejo: [crossings.viejo.x, crossings.viejo.n],
+  puenteArabe: [crossings.arabe.x, crossings.arabe.n],
   plazaToros: [-98, 158],
   santaMaria: [44, -386],
-  banos: [285, -224],
+  banos: [280, -239],
   almocabar: [114, -708],
   mondragon: [-83, -373],
   espirituSanto: [169, -667],
@@ -23,7 +24,7 @@ export const PLACES = {
   alcazaba: [70, -600], // approximate: the citadel stood at the south end of the medina
 } as const satisfies Record<string, readonly [number, number]>;
 
-interface LabelDef {
+export interface LabelDef {
   at: readonly [number, number];
   from: number;
   to: number;
@@ -37,12 +38,13 @@ interface LabelDef {
 
 const LABELS: LabelDef[] = [
   { at: [1766, 1561], from: 2022, to: 9999, names: [[2022, "Entrada noreste · A-367"]], note: "carretera de Ardales a Ronda", lift: 20 },
-  { at: PLACES.puenteNuevo, from: 1735, to: 9999, names: [[1735, "Primer puente (se hunde en 1741)"], [1759, "Puente Nuevo (en obras)"], [1793, "Puente Nuevo"]], note: "1759–1793", lift: 110, rank: 1 },
-  { at: PLACES.puenteViejo, from: 1616, to: 9999, names: [[1616, "Puente Viejo"]], note: "reconstruido en 1616" },
-  { at: PLACES.puenteArabe, from: 1300, to: 9999, names: [[1300, "Puente Árabe"]], note: "puente medieval" },
+  { at: PLACES.puenteNuevo, from: 1735, to: 1741, names: [[1735, "Primer puente (se hunde en 1741)"]], note: "1735–1741", lift: 104, rank: 1 },
+  { at: PLACES.puenteNuevo, from: 1759, to: 9999, names: [[1759, "Puente Nuevo (en obras)"], [1793, "Puente Nuevo"]], note: "1759–1793", lift: 110, rank: 1 },
+  { at: PLACES.puenteViejo, from: 1616, to: 9999, names: [[1616, "Puente Viejo"]], note: "reconstruido en 1616", lift: 30 },
+  { at: PLACES.puenteArabe, from: 1300, to: 9999, names: [[1300, "Puente Árabe"]], note: "puente medieval", lift: 11 },
   { at: PLACES.plazaToros, from: 1779, to: 9999, names: [[1779, "Plaza de toros (en obras)"], [1785, "Plaza de toros de la Real Maestranza"]], note: "inaugurada en 1785", rank: 1 },
   { at: PLACES.santaMaria, from: 1000, to: 9999, names: [[1000, "Mezquita mayor"], [1485, "Santa María la Mayor"]], note: "mezquita, iglesia desde 1485", rank: 1 },
-  { at: PLACES.banos, from: 1280, to: 9999, names: [[1280, "Baños árabes"]], note: "siglos XIII–XIV" },
+  { at: PLACES.banos, from: 1280, to: 9999, names: [[1280, "Baños árabes"]], note: "siglos XIII–XIV", lift: 6 },
   { at: PLACES.almocabar, from: 1250, to: 9999, names: [[1250, "Puerta de Almocábar"]], note: "siglo XIII", rank: 1 },
   { at: PLACES.mondragon, from: 1314, to: 9999, names: [[1314, "Palacio de Mondragón"]], note: "siglo XIV" },
   { at: PLACES.espirituSanto, from: 1505, to: 9999, names: [[1505, "Iglesia del Espíritu Santo"]], note: "1505" },
@@ -62,7 +64,7 @@ const EDGE_LABELS: Array<{ dir: [number, number]; from: number; to: number; name
   { dir: [-6666, 9262], from: -206, to: 600, name: "← Acinipo", note: "ciudad romana, a ~11 km al NO" },
 ];
 
-export function makeLabel(text: string, note: string): { obj: CSS2DObject; set(name: string): void } {
+function makeLabel(text: string, note: string): { obj: CSS2DObject; set(name: string): void } {
   const el = document.createElement("div");
   el.className = "label";
   const t = document.createElement("div");
@@ -75,6 +77,7 @@ export function makeLabel(text: string, note: string): { obj: CSS2DObject; set(n
   onLanguageChange(() => { t.textContent = translate(currentName); n.textContent = translate(note); });
   el.append(t, n);
   const obj = new CSS2DObject(el);
+  obj.center.set(0.5, 0.93); // Keep the marker on its 3D anchor and the text above it.
   return {
     obj,
     set(name: string) {
@@ -87,15 +90,15 @@ export function makeLabel(text: string, note: string): { obj: CSS2DObject; set(n
 
 export interface Landmarks {
   group: THREE.Group;
-  update(year: number, camera: THREE.Camera): void;
+  update(year: number, camera: THREE.Camera, controls: DOMRect[]): void;
 }
 
-export function createLandmarks(dem: Dem): Landmarks {
+export function createLandmarks(dem: Dem, additional: LabelDef[]): Landmarks {
   const group = new THREE.Group();
   const Y = (x: number, n: number) => elevation(dem, x, n) - Y_OFFSET;
 
   // Labels.
-  const labels = LABELS.map((d) => {
+  const labels = LABELS.concat(additional).map((d) => {
     const l = makeLabel(d.names[0][1], d.note);
     const g = Y(d.at[0], d.at[1]);
     l.obj.position.set(d.at[0], g + (d.lift ?? 35), -d.at[1]);
@@ -113,13 +116,13 @@ export function createLandmarks(dem: Dem): Landmarks {
     return { e, l };
   });
 
+  const projected = new THREE.Vector3(), sample = new THREE.Vector3();
+  const occupied: Array<{ x: number; y: number; width: number }> = [];
   return {
     group,
-    update(year, camera) {
-      const occupied: Array<{ x: number; y: number; width: number }> = [];
-      const projected = new THREE.Vector3();
-      const sample = new THREE.Vector3();
-      const ordered = [...labels].sort((a, b) => (a.d.rank ?? 2) - (b.d.rank ?? 2) || camera.position.distanceToSquared(a.l.obj.position) - camera.position.distanceToSquared(b.l.obj.position));
+    update(year, camera, controls) {
+      occupied.length = 0;
+      const ordered = labels.sort((a, b) => (a.d.rank ?? 2) - (b.d.rank ?? 2) || camera.position.distanceToSquared(a.l.obj.position) - camera.position.distanceToSquared(b.l.obj.position));
       for (const { d, l } of ordered) {
         l.obj.visible = false;
         const distance = camera.position.distanceTo(l.obj.position);
@@ -137,7 +140,10 @@ export function createLandmarks(dem: Dem): Landmarks {
         for (const [y, nm] of d.names) if (year >= y) name = nm;
         const x = (projected.x + 1) * innerWidth / 2;
         const y = (1 - projected.y) * innerHeight / 2;
-        const width = Math.max(translate(name).length * 7, 90);
+        const width = Math.max(translate(name).length * 7.4, translate(d.note).length * 6.2, 90);
+        if (x < width / 2 || x > innerWidth - width / 2 || y < 44) continue;
+        if (controls.some(rect => x + width / 2 > rect.left - 4 && x - width / 2 < rect.right + 4 &&
+          y > rect.top - 6 && y - 44 < rect.bottom)) continue;
         if (occupied.length >= 7 || occupied.some(p => Math.abs(p.x - x) < (p.width + width) / 2 + 12 && Math.abs(p.y - y) < 52)) continue;
         occupied.push({ x, y, width });
         l.set(name);

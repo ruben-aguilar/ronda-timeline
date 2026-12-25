@@ -1,0 +1,21 @@
+{
+  "source": "https://www.ign.es/wms-inspire/pnoa-ma",
+  "credit": "© Instituto Geográfico Nacional, CC BY 4.0",
+  "crs": "EPSG:25830",
+  "flightMonth": "2025-05",
+  "pixelMetres": 0.15,
+  "pixels": 2048,
+  "centres": {
+    "tajo": [-5, -38],
+    "alameda": [-265, 254],
+    "toros": [-64, 173],
+    "ciudad": [55, -367],
+    "banos": [259, -163],
+    "almocabar": [116, -701],
+    "sanfrancisco": [121, -977],
+    "estacion": [550, 1000],
+    "fuerte": [236, 934],
+    "deportes": [1655, 960],
+    "noreste": [1750, 1710]
+  }
+}

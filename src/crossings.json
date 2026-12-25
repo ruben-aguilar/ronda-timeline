@@ -1,0 +1,23 @@
+{
+  "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-5.167,36.735,-5.158,36.742",
+  "credit": "© OpenStreetMap contributors, ODbL",
+  "note": "Local east and north in metres. Crossings follow the mapped road and river. Road levels and bridge dimensions are estimates in metres.",
+  "viejo": {
+    "way": 26698954, "x": 234.44, "n": -138.12, "bearingFromEast": 46.17,
+    "deck": 683.6, "halfWidth": 2.61, "start": -7.7, "finish": 17.36,
+    "radius": 5, "crownDepth": 3.25,
+    "approaches": [
+      [[230.87, -141.84, 683.55], [230.46, -144.27, 683.55], [228.81, -154.03, 684.35], [224.96, -162.28, 685.35], [220.79, -176.23, 687.3], [219.74, -182.41, 688.3], [216.27, -184.3, 689.1]],
+      [[246.46, -125.6, 683.53], [251.66, -119.24, 684], [257.52, -113.09, 684.7]]
+    ]
+  },
+  "arabe": {
+    "way": 26698957, "x": 262.29, "n": -175.13, "bearingFromEast": 34.03,
+    "deck": 662.4, "halfWidth": 1.84, "start": -10.77, "finish": 18.25,
+    "radius": 3.16, "crownDepth": 1.25,
+    "approaches": [
+      [[253.37, -181.15, 662.35], [250.1, -184.57, 662.6], [249.39, -186.2, 662.8], [248.84, -189.42, 663.05]],
+      [[277.42, -164.91, 662.35], [290.65, -155.9, 663.6], [297.38, -153.46, 664.8]]
+    ]
+  }
+}

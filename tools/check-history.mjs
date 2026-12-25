@@ -1,16 +1,16 @@
+import { launchSceneBrowser, prepareScene } from './local-scene.mjs';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 const url = process.argv[2] ?? 'http://localhost:5317';
-const browser = await chromium.launch({ channel: 'chrome', headless: true,
-  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await launchSceneBrowser();
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await prepareScene(page);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 400 && new URL(r.url()).origin === new URL(url).origin) errors.push(`${r.status()} ${r.url()}`); });
   await page.goto(`${url}/#year=1793`);
-  await page.waitForFunction(() => window.__ronda?.stats(), { timeout: 60000 });
+  await page.waitForFunction(() => window.__ronda?.stats(), null, { timeout: 60000 });
   const timing = await page.evaluate(async () => {
     const m = await import('/src/timeline.ts');
     const c = await import('/src/camera.ts');

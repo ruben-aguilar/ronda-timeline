@@ -1,25 +1,59 @@
-# Background music
+# Music and playback
 
-The accompaniment is original, generated with Web Audio in `src/music.ts`.
-It uses damped plucked-string synthesis, a low-pass filter, a short room reverb
-and a compressor. It downloads no recordings or samples.
+The speaker on the timeline turns the music on or off without pausing the tour.
+The volume slider is in **Settings**. Music is on by default at 35%. The player
+opens the audio device only after a tap, a click or a key press. A first tap
+on the speaker can mute the tour before any audio starts.
 
-Four slow chord patterns suit broad sections of the timeline: sparse early
-landscapes, a medieval pattern, later guitar-style arpeggios, and a sparse,
-reflective Civil War chapter. These are interpretive music, not reconstructions
-of historically documented Ronda performances. Changes of arrangement fade
-existing notes before the new pattern begins.
+The two controls share a setting. A volume of zero mutes the player. The
+speaker restores the last audible volume. Local storage retains both choices
+between visits when it is available. With storage blocked, the controls still
+work for the current visit. Changing the language does not reset playback.
 
-Music is enabled by default, as requested. Browsers that block autoplay unlock
-the audio on the first pointer or keyboard interaction. The gear menu contains
-a Music toggle and a volume slider (35% initially). Muting fades the output and
-suspends the audio context. Hidden tabs suspend it too. Camera exploration and
-timeline pauses leave the background music playing.
+## The existing score
 
-Audio scheduling uses a small look-ahead timer, independent of the 3D render
-loop. String buffers are cached; a stopped scheduler adds no frame work.
+The original soundtrack uses Web Audio to simulate plucked strings.
+The four arrangements in [music.ts](../src/music.ts) accompany the early
+landscape, the medieval city, the later city and the Civil War. They interpret
+these periods. There is no claim that they reproduce historical performances
+in Ronda. The score, tempos and string samples are unchanged. No recording or
+sample download is required.
 
-Validation: `node tools/check-music.mjs` checks the default state, browser gesture
-unlock, nonzero unclipped output, sample decay, volume, period changes, hidden-tab
-suspension, mute, translation and mobile bounds. The history/UI checks also pass
-with the music controls present. Production validation: `npm run build`.
+The player measures the root mean square level over the first 350 ms of each
+sample once. It stores a gain correction with the sample. The gain stays
+between 0.78 and 1.43 times the original. This reduces differences between
+registers while preserving the written accents. The direct sound and the
+existing room return share a 60 Hz high-pass filter and a 2550 Hz low-pass
+filter. A compressor limits peaks before the volume control.
+
+When the arrangement changes, the current sound fades over 800 ms. The next
+arrangement enters after 180 ms. Moving across several chapters quickly
+cancels pending starts from earlier chapters. Moving within an arrangement
+keeps its place. Pausing the timeline leaves the music on for exploration.
+
+The scheduler looks ahead by 280 ms on the Web Audio clock. After a long
+delay, it continues with a fresh start time to avoid stacking late sounds.
+Muting fades the output and suspends the audio context. Leaving the tab
+or navigating away stops the scheduler. A visible page can resume after a
+tab switch or a return from the browser's page cache.
+
+## Checks
+
+Run the [browser checks](performance/README.md#repeat-the-checks) against
+the built site. The music test observes the application's own audio graph.
+It checks sample decay and level, the output signal at two volumes, mute on
+first tap, a change of era, a 1.35 second main-thread stall, suspension and
+return, saved settings, blocked storage, device failure and retry, the two
+languages, and mobile touch targets. It runs in Chrome, WebKit and Firefox.
+
+In the December 2026 tests, the observed peak at 35% volume ranged from
+0.084 to 0.088 across the three browsers. At full volume it ranged from
+0.215 to 0.220. These are absolute sample values on the output bus, with
+1.0 as full scale. Each check sampled 24 short windows near the start of
+the 1793 arrangement. Levels vary with the passage and the room effect.
+
+Set `TOUR_MUSIC=1` with `PLAYBACK_TEST=full` to run the five-minute tour
+with music. This test records the audio clock and counts starts more than
+50 ms late. See the [mobile results](performance/README.md#full-tours-with-music-on-mobile-engines).
+A running clock and a signal below clipping do not measure speaker quality
+on a phone.

@@ -1,42 +1,30 @@
+import { datedTexture } from "./images";
 import * as THREE from "three";
+import { constrainedDevice } from "./device";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { metricUV, texturedMaterial } from "./textures";
-import { Dem, Y_OFFSET } from "./data";
-
-/** Photo-guided foundation clearance where the coarse DEM blends cliffs into the piers. */
-export function refineBridgeFoundations(dem: Dem): void {
-  const yaw = Math.atan2(-51.4, 29.6), c = Math.cos(yaw), s = Math.sin(yaw);
-  for (let r = 0; r < dem.rows; r++) for (let col = 0; col < dem.cols; col++) {
-    const x = -dem.size / 2 + (col + 0.5) * dem.cell - 5.8;
-    const z = -dem.size / 2 + (r + 0.5) * dem.cell - 25.9;
-    if (Math.abs(x) > 50 || Math.abs(z) > 50) continue;
-    const along = c * x - s * z, across = s * x + c * z;
-    const weight = (1 - THREE.MathUtils.smoothstep(Math.abs(along), 21, 32))
-      * THREE.MathUtils.smoothstep(across, 0, 6)
-      * (1 - THREE.MathUtils.smoothstep(across, 18, 30));
-    const floor = 623 + Math.max(Math.abs(along) - 9, 0) * 0.65;
-    const i = r * dem.cols + col;
-    dem.h[i] -= Math.max(0, dem.h[i] - floor) * weight;
-  }
-}
+import { bridge } from "./bridge-site";
 
 /** Photo-guided reconstruction, aligned to OSM way 26698947; dimensions are approximate. */
 export function createPuenteNuevo(): THREE.Group {
-  const deck = 719 - Y_OFFSET, base = deck - 98, halfWidth = 7.5;
-  const photograph = new THREE.TextureLoader().load("textures/photo/puente-nuevo-original.jpg");
-  photograph.colorSpace = THREE.SRGBColorSpace;
+  const { deck, halfWidth } = bridge;
+  const base = deck - 98;
+  const photograph = datedTexture(constrainedDevice
+    ? "textures/mobile/puente-nuevo.webp" : "textures/photo/puente-nuevo-original.jpg", 1700, [190, 156, 122]);
   photograph.anisotropy = 8;
-  // The original photograph is sampled directly. UV corrections are done in the shader,
-  // so there is no generated stone tile or repeated pattern on the bridge masonry.
-  const stone = new THREE.MeshStandardMaterial({ map: photograph, roughness: 0.95 });
+  // Preserve the photographed facade while giving the exposed returns
+  // a metric stone texture and tangent-space normals, even under the arches.
+  const stone = texturedMaterial("ashlar", { roughness: 0.96, normalScale: 0.47, scale: 0.72 });
   const trim = stone;
   const paving = texturedMaterial("cobble", { albedo: [0.35, 0.33, 0.29], scale: 0.65, normalScale: 0.5 });
   stone.onBeforeCompile = (shader) => {
+    shader.uniforms.tBridgePhoto = { value: photograph };
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBridgePos;\nvarying vec3 vBridgeNormal;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBridgePos = position;\nvBridgeNormal = normal;");
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vBridgePos;
 varying vec3 vBridgeNormal;
+uniform sampler2D tBridgePhoto;
 float photoX(float x) {
   if (x < -33.8) return mix(0.036, 0.070, clamp((x + 37.0) / 3.2, 0.0, 1.0));
   if (x < -20.2) return mix(0.070, 0.288, (x + 33.8) / 13.6);
@@ -74,15 +62,21 @@ if (bp.y < 90.0 && abs(bp.x) > 9.0) {
     px = bp.x < 0.0 ? mix(0.310, 0.390, abutment) : mix(0.755, 0.690, abutment);
   }
 }
-if (bp.y > 118.0) py = 0.100 + clamp(bp.x / 37.0, -1.0, 1.0) * 0.015;
-vec3 faceColour = texture2D(map, vec2(px, 1.0 - clamp(py, 0.07, 0.985))).rgb;
-// Tunnel walls, cornice tops and returns use an unobstructed stone portion of the
-// same photograph. They must not inherit photographed sky, cliffs or arch shadows.
-vec2 returnUV = vec2(mix(0.690, 0.770, clamp((bp.z + 9.0) / 18.0, 0.0, 1.0)),
-  1.0 - mix(0.800, 0.430, clamp((bp.y - 21.0) / 98.0, 0.0, 1.0)));
-vec3 returnColour = texture2D(map, returnUV).rgb;
-float facade = smoothstep(0.65, 0.90, abs(normalize(vBridgeNormal).z));
-diffuseColor.rgb *= mix(returnColour, faceColour, facade);
+// The physical stone courses continue over the deck, arch interiors and
+// returns, where the facade photo contains no useful depth information.
+vec3 blocks = texture2D(map, vMapUv).rgb;
+float pores = clamp(dot(blocks, vec3(0.299, 0.587, 0.114)) / 0.25, 0.38, 1.55);
+vec3 faceColour = sRGBTransferEOTF(texture2D(tBridgePhoto, vec2(px, 1.0 - clamp(py, 0.07, 0.985)))).rgb;
+float facade = smoothstep(0.65, 0.90, abs(normalize(vBridgeNormal).z))
+  * (1.0 - smoothstep(117.1, 118.7, bp.y)) * smoothstep(20.0, 24.0, bp.y);
+vec3 faceStone = mix(faceColour, vec3(dot(faceColour, vec3(0.3, 0.59, 0.11))), 0.22)
+  * vec3(0.73, 0.82, 0.89) * mix(1.0, pores, 0.35);
+vec3 cutStone = mix(vec3(0.32, 0.205, 0.118), vec3(0.49, 0.35, 0.235),
+  smoothstep(30.0, 118.0, bp.y)) * pores;
+float recess = 1.0 - smoothstep(1.0, 8.0, abs(bp.z));
+float damp = 1.0 - smoothstep(21.0, 34.0, bp.y);
+diffuseColor.rgb *= mix(cutStone, faceStone, facade)
+  * (1.0 - recess * 0.52) * (1.0 - damp * 0.32);
 `);
   };
   const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
@@ -116,7 +110,7 @@ diffuseColor.rgb *= mix(returnColour, faceColour, facade);
     .translate(0, 0, -halfWidth), stone);
 
   for (const face of [-1, 1]) {
-    const z = face * (halfWidth + 0.3);
+    const z = face * (halfWidth + 0.24);
     // Separate wedge-shaped stones give the arch rings real depth and radial joints.
     for (const arch of arches) {
       const count = arch.radius > 8 ? 25 : 19;
@@ -148,6 +142,8 @@ diffuseColor.rgb *= mix(returnColour, faceColour, facade);
     }
     box(74.8, 0.8, 1.0, 0, deck - 1.8, z);
     box(36, 0.45, 0.75, 0, deck - 16.8, z);
+    box(18.5, 0.45, 0.9, 0, base + 13.8, z);
+    box(18.3, 0.32, 0.7, 0, base + 12.95, z);
     // Align the small relief pieces to the window in the photograph; do not cover
     // its real wood and ironwork with an opaque black rectangle.
     for (const side of [-1, 1]) box(0.28, 3.4, 0.4, side * 1.12, deck - 10.6, z);
@@ -156,6 +152,11 @@ diffuseColor.rgb *= mix(returnColour, faceColour, facade);
     add(new THREE.ExtrudeGeometry(pediment, { depth: 0.55, bevelEnabled: false }).translate(0, 0, z - 0.275), trim);
     // Stone parapets with coping. Small blocks create a readable silhouette at street level.
     box(74, 1.1, 0.65, 0, deck + 0.65, face * (halfWidth - 0.33));
+    // The parapet has slender projecting piers at the principal spans.
+    for (const x of [-28, -10, 10, 28]) {
+      box(0.76, 1.32, 0.9, x, deck + 0.66, face * (halfWidth - 0.33));
+      box(0.86, 0.24, 1.05, x, deck + 1.44, face * (halfWidth - 0.33));
+    }
     box(74.3, 0.22, 0.85, 0, deck + 1.3, face * (halfWidth - 0.33));
     for (const x of [-36, -18.5, 18.5, 36]) box(1.3, 1.6, 1.0, x, deck + 0.8, face * (halfWidth - 0.33));
     box(74, 0.18, 1.65, 0, deck + 0.19, face * 6.05, paving);
@@ -164,8 +165,8 @@ diffuseColor.rgb *= mix(returnColour, faceColour, facade);
   const group = new THREE.Group();
   group.name = "Puente Nuevo detailed masonry";
   // OSM road axis: local +X points south-east along the bridge.
-  group.position.set(5.8, 0, 25.9);
-  group.rotation.y = Math.atan2(-51.4, 29.6);
+  group.position.set(bridge.x, 0, bridge.z);
+  group.rotation.y = bridge.yaw;
   for (const [material, geometries] of parts) {
     const merged = mergeGeometries(geometries.map(g => g.index ? g.toNonIndexed() : g), false)!;
     const mesh = new THREE.Mesh(merged, material);
